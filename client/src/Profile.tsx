@@ -1,3 +1,4 @@
+import { formatRubles } from "./formatRubles";
 import { API_URL } from "./apiConfig";
 import { useEffect, useState } from "react";
 import "./App.css";
@@ -199,7 +200,7 @@ function Profile() {
                   </div>
 
                   <strong>
-                    {Number(order.total).toLocaleString("ru-RU")} ₽
+                    {formatRubles(order.total)}
                   </strong>
                 </div>
 
@@ -209,7 +210,7 @@ function Profile() {
                       <span>{item.name}</span>
                       <span>
                         {item.quantity} шт. ×{" "}
-                        {Number(item.price).toLocaleString("ru-RU")} ₽
+                        {formatRubles(item.price)}
                       </span>
                     </div>
                   ))}
@@ -217,7 +218,7 @@ function Profile() {
 
                 <div className="profile-order-footer">
                   <span>
-                    Скидка: {Number(order.discount).toLocaleString("ru-RU")} ₽
+                    Скидка: {formatRubles(order.discount)}
                   </span>
 
                   <span>Доставка: {formatDate(order.delivery_date)}</span>

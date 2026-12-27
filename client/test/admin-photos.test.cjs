@@ -58,6 +58,7 @@ function renderAdmin(products = []) {
   };
   new Function("require", "exports", "URL", "fetch", outputText)((id) => {
       if (id === "./apiConfig") return require("../src/apiConfig.ts");
+      if (id === "./formatRubles") return require("../src/formatRubles.ts");
     if (id === "react") return react;
     if (id === "react/jsx-runtime") return { jsx, jsxs: jsx };
     if (id === "./productSpecifications") {

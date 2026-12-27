@@ -55,13 +55,13 @@ function mountCart() {
       const info = byClass(row, "cart-item-info");
       return {
         name: find(info, (node) => node.type === "strong").props.children,
-        price: find(info, (node) => node.type === "span").props.children,
+        price: [find(info, (node) => node.type === "span").props.children].flat().join(""),
         image: find(row, (node) => node.type === "img")?.props.src,
         quantity: find(byClass(row, "quantity"), (node) => node.type === "span").props.children,
       };
     },
     total() {
-      return find(byClass(render(), "cart-total"), (node) => node.type === "strong").props.children.join("");
+      return [find(byClass(render(), "cart-total"), (node) => node.type === "strong").props.children].flat().join("");
     },
     checkout: () => byClass(render(), "checkout-button").props.onClick(),
   };
@@ -71,7 +71,7 @@ test("adding a product opens the cart with its name, price, photo and quantity o
   const cart = mountCart();
   cart.add(7);
   assert.deepEqual(cart.line(7), {
-    name: "Мышь", price: ["200", " ₽"], image: "/mouse.jpg", quantity: 1,
+    name: "Мышь", price: "200 ₽", image: "/mouse.jpg", quantity: 1,
   });
 });
 

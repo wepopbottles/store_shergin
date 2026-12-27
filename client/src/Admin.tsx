@@ -1,3 +1,4 @@
+import { formatRubles } from "./formatRubles";
 import { API_URL } from "./apiConfig";
 import { parseProductSpecifications } from "./productSpecifications";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -447,7 +448,7 @@ function Admin() {
         <div className="admin-product" key={item.id}>
           <span>
             {item.name} ({item.category || "Другое"}) —{" "}
-            {Number(item.price).toLocaleString("ru-RU")} ₽
+            {formatRubles(item.price)}
           </span>
 
           <div>

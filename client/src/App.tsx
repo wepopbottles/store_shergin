@@ -1,3 +1,4 @@
+import { formatRubles } from "./formatRubles";
 import { API_URL } from "./apiConfig";
 import { selectCatalogProducts, selectSearchSuggestions } from "./catalogSelection";
 import { useEffect, useState } from "react";
@@ -386,7 +387,7 @@ function App() {
                     <div className="product-bottom">
                       <div className="product-price">
                         <strong>
-                          {Number(product.price).toLocaleString("ru-RU")} ₽
+                          {formatRubles(product.price)}
                         </strong>
                         <span>за {product.unit || "шт."}</span>
                       </div>
@@ -481,7 +482,7 @@ function App() {
                         <strong>{item.name}</strong>
 
                         <span>
-                          {Number(item.price).toLocaleString("ru-RU")} ₽
+                          {formatRubles(item.price)}
                         </span>
 
                         <div className="quantity">
@@ -514,7 +515,7 @@ function App() {
                 <div className="cart-footer">
                   <div className="cart-total">
                     <span>Итого</span>
-                    <strong>{total.toLocaleString("ru-RU")} ₽</strong>
+                    <strong>{formatRubles(total)}</strong>
                   </div>
 
                   <button
