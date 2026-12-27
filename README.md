@@ -30,7 +30,7 @@ flowchart TB
 
 ### Стало
 
-Коммит [`19b9aa4`](https://github.com/wepopbottles/store_shergin/tree/19b9aa4233411cd8448ebb68d631131d1d8e8f02) ветки `final/refactored` после [PR #8](https://github.com/wepopbottles/store_shergin/pull/8). Этот PR устранил ошибки сборки в `App.tsx`. Архитектурные связи на схеме сохранились.
+Коммит [`b7c3dee`](https://github.com/wepopbottles/store_shergin/tree/b7c3dee27df435dd321fd3383eb9725f645b6d1a) ветки `final/refactored` после [PR #10](https://github.com/wepopbottles/store_shergin/pull/10). При сохранении товара `Admin` передаёт разбор характеристик функции `parseProductSpecifications()`.
 
 ```mermaid
 flowchart TB
@@ -43,7 +43,8 @@ flowchart TB
         Photos["SelectedPhoto<br/>файл и ссылка предпросмотра"]
         Export["orderExport.ts · выгрузка Excel"]
         App --> Account & Product & Admin & Orders
-        Admin --> Photos
+        Specifications["productSpecifications.ts<br/>parseProductSpecifications()"]
+        Admin --> Photos & Specifications
         Orders --> Export
     end
     subgraph Backend["Сервер · Express"]
