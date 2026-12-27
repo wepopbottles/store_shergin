@@ -30,7 +30,7 @@ flowchart TB
 
 ### Стало
 
-Коммит [`b7c3dee`](https://github.com/wepopbottles/store_shergin/tree/b7c3dee27df435dd321fd3383eb9725f645b6d1a) ветки `final/refactored` после [PR #10](https://github.com/wepopbottles/store_shergin/pull/10). При сохранении товара `Admin` передаёт разбор характеристик функции `parseProductSpecifications()`.
+Коммит [`b9c17e8`](https://github.com/wepopbottles/store_shergin/tree/b9c17e8383b1b6dc076cc44ea787accce8c43e79) ветки `final/refactored` после [PR #12](https://github.com/wepopbottles/store_shergin/pull/12). При сохранении товара `Admin` передаёт разбор характеристик функции `parseProductSpecifications()`. При оформлении заказа `App` отправляет запрос через `ordersApi.ts` и формирует текст подтверждения через `formatOrderConfirmation()`.
 
 ```mermaid
 flowchart TB
@@ -42,7 +42,10 @@ flowchart TB
         Orders["AdminOrders · заказы"]
         Photos["SelectedPhoto<br/>файл и ссылка предпросмотра"]
         Export["orderExport.ts · выгрузка Excel"]
+        OrdersApi["ordersApi.ts · submitOrder()"]
+        Confirmation["orderConfirmation.ts<br/>formatOrderConfirmation()"]
         App --> Account & Product & Admin & Orders
+        App --> OrdersApi & Confirmation
         Specifications["productSpecifications.ts<br/>parseProductSpecifications()"]
         Admin --> Photos & Specifications
         Orders --> Export
@@ -55,6 +58,7 @@ flowchart TB
         Checkout --> Pricing
     end
     App & Account & Product & Admin & Orders -->|HTTP| Api
+    OrdersApi -->|POST /api/orders| Api
     Api & Checkout --> Db[("PostgreSQL · db.js")]
     Api --> Uploads["Загруженные фотографии"]
 ```
