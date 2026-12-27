@@ -1,0 +1,29 @@
+type OrderItem = {
+  productId: number;
+  quantity: number;
+};
+
+export type OrderReceipt = {
+  order: { id: number };
+  total: number | string;
+  discount: number | string;
+  becameRegular: boolean;
+};
+
+type OrderResult =
+  | { ok: true; receipt: OrderReceipt }
+  | { ok: false; message?: string };
+
+export async function submitOrder(items: OrderItem[]): Promise<OrderResult> {
+  const response = await fetch("http://localhost:3000/api/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ items }),
+  });
+  const data = await response.json();
+
+  return response.ok
+    ? { ok: true, receipt: data }
+    : { ok: false, message: data.message };
+}
