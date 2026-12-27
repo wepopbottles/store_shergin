@@ -1,4 +1,5 @@
 const db = require("./db");
+const { normalizeProductInput, productWriteValues } = require("./product-input");
 const {
   calculateOrderPricing,
   qualifiesAsRegularCustomer,
@@ -384,16 +385,7 @@ app.post("/api/orders", async (req, res) => {
 });
 
 app.post("/api/products", adminOnly, async (req, res) => {
-  const {
-    name,
-    description,
-    price,
-    unit,
-    image,
-    images,
-    specifications,
-    category,
-  } = req.body;
+  const product = normalizeProductInput(req.body);
 
   try {
     const result = await db.query(
@@ -401,16 +393,7 @@ app.post("/api/products", adminOnly, async (req, res) => {
    (name, description, price, unit, image, images, specifications, category)
    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
    RETURNING *`,
-      [
-        name,
-        description,
-        price,
-        unit || "шт.",
-        image || null,
-        Array.isArray(images) ? images : [],
-        specifications || {},
-        category || "Другое",
-      ],
+      productWriteValues(product),
     );
 
     res.json(result.rows[0]);
@@ -423,16 +406,7 @@ app.post("/api/products", adminOnly, async (req, res) => {
 });
 
 app.put("/api/products/:id", adminOnly, async (req, res) => {
-  const {
-    name,
-    description,
-    price,
-    unit,
-    image,
-    images,
-    specifications,
-    category,
-  } = req.body;
+  const product = normalizeProductInput(req.body);
 
   try {
     const result = await db.query(
@@ -447,17 +421,7 @@ app.put("/api/products/:id", adminOnly, async (req, res) => {
        category = $8
    WHERE id = $9
    RETURNING *`,
-      [
-        name,
-        description,
-        price,
-        unit || "шт.",
-        image || null,
-        Array.isArray(images) ? images : [],
-        specifications || {},
-        category || "Другое",
-        req.params.id,
-      ],
+      [...productWriteValues(product), req.params.id],
     );
 
     if (result.rows.length === 0) {
