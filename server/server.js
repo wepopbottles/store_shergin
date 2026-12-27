@@ -1,4 +1,8 @@
 const db = require("./db");
+const {
+  calculateOrderPricing,
+  qualifiesAsRegularCustomer,
+} = require("./order-pricing");
 const bcrypt = require("bcrypt");
 const session = require("express-session");
 
@@ -315,13 +319,7 @@ app.post("/api/orders", async (req, res) => {
       });
     }
 
-    let discount = 0;
-
-    if (isRegular) {
-      discount = subtotal * 0.02;
-    }
-
-    const total = subtotal - discount;
+    const { discount, total } = calculateOrderPricing(subtotal, isRegular);
 
     const orderResult = await client.query(
       `INSERT INTO orders
@@ -352,16 +350,12 @@ app.post("/api/orders", async (req, res) => {
 
     const purchasesSum = Number(purchasesResult.rows[0].purchases_sum);
 
-    let becameRegular = false;
+    const becameRegular = qualifiesAsRegularCustomer(isRegular, purchasesSum);
 
-    // Если общая сумма покупок больше 5000,
-    // покупатель становится постоянным
-    if (!isRegular && purchasesSum > 5000) {
+    if (becameRegular) {
       await client.query("UPDATE users SET is_regular = TRUE WHERE id = $1", [
         userId,
       ]);
-
-      becameRegular = true;
     }
 
     await client.query("COMMIT");
