@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { downloadOrdersExcel, type Order } from "./orderExport";
+import { toAdminOrder, type AdminOrder, type AdminOrderResponse } from "./adminOrder";
+import { downloadOrdersExcel } from "./orderExport";
 
 function AdminOrders() {
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [expandedOrder, setExpandedOrder] = useState<number | null>(null);
@@ -24,7 +25,8 @@ function AdminOrders() {
         return;
       }
 
-      setOrders(data);
+      const orders: AdminOrderResponse[] = data;
+      setOrders(orders.map(toAdminOrder));
     } catch {
       setError("Не удалось подключиться к серверу");
     } finally {
@@ -94,11 +96,11 @@ function AdminOrders() {
               <div className="orders-card-top">
                 <div>
                   <span className="orders-number">
-                    ЗАКАЗ №{order.order_number} — {order.name}
+                    ЗАКАЗ №{order.order_number} — {order.customer.name}
                   </span>
-                  <h3>{order.name}</h3>
-                  <p>{order.email}</p>
-                  <p>{order.phone || "Телефон не указан"}</p>
+                  <h3>{order.customer.name}</h3>
+                  <p>{order.customer.email}</p>
+                  <p>{order.customer.phone || "Телефон не указан"}</p>
                 </div>
 
                 <div className="orders-card-total">
