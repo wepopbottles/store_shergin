@@ -30,7 +30,7 @@ flowchart TB
 
 ### Стало
 
-Коммит [`9aa48f3`](https://github.com/wepopbottles/store_shergin/tree/9aa48f322d68a528951669ca15baa921e8c65733) ветки `final/refactored` после [PR #20](https://github.com/wepopbottles/store_shergin/pull/20). При сохранении товара `Admin` передаёт разбор характеристик функции `parseProductSpecifications()`. При оформлении заказа `App` отправляет запрос через `ordersApi.ts` и формирует текст подтверждения через `formatOrderConfirmation()`. Для каталога и подсказок `App` вызывает `selectCatalogProducts()` и `selectSearchSuggestions()` из `catalogSelection.ts`. `ProductPage` получает список фотографий для главного изображения и миниатюр через `resolveProductPhotos()`. Серверные обработчики `POST /api/products` и `PUT /api/products/:id` подготавливают поля товара через общую функцию `normalizeProductInput()`. При загрузке заказов `toAdminOrder()` объединяет имя, email и телефон в объект `customer`, который используют карточки заказов и Excel-выгрузка.
+Коммит [`127fe47`](https://github.com/wepopbottles/store_shergin/tree/127fe4796f18317518d12bfafe1fa78028f0f8e8) ветки `final/refactored` после [PR #22](https://github.com/wepopbottles/store_shergin/pull/22). При сохранении товара `Admin` передаёт разбор характеристик функции `parseProductSpecifications()`. При оформлении заказа `App` отправляет запрос через `ordersApi.ts` и формирует текст подтверждения через `formatOrderConfirmation()`. Для каталога и подсказок `App` вызывает `selectCatalogProducts()` и `selectSearchSuggestions()` из `catalogSelection.ts`. `ProductPage` получает список фотографий для главного изображения и миниатюр через `resolveProductPhotos()`. Серверные обработчики `POST /api/products` и `PUT /api/products/:id` подготавливают поля товара через общую функцию `normalizeProductInput()`. При загрузке заказов `toAdminOrder()` объединяет имя, email и телефон в объект `customer`, который используют карточки заказов и Excel-выгрузка. Позиция корзины хранит `productId`, `name`, `price`, `image` и `quantity` напрямую.
 
 ```mermaid
 flowchart TB
@@ -45,7 +45,9 @@ flowchart TB
         OrdersApi["ordersApi.ts · submitOrder()"]
         Confirmation["orderConfirmation.ts<br/>formatOrderConfirmation()"]
         ProductPhotos["productPhotos.ts<br/>resolveProductPhotos()"]
+        CartItem["CartItem<br/>productId · name · price · image · quantity"]
         App --> Account & Product & Admin & Orders
+        App -->|позиции корзины| CartItem
         Product --> ProductPhotos
         CatalogSelection["catalogSelection.ts<br/>selectCatalogProducts() · selectSearchSuggestions()"]
         App --> OrdersApi & Confirmation & CatalogSelection
