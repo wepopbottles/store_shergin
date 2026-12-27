@@ -1,3 +1,4 @@
+import { selectCatalogProducts, selectSearchSuggestions } from "./catalogSelection";
 import { useEffect, useState } from "react";
 import Admin from "./Admin";
 import { formatOrderConfirmation } from "./orderConfirmation";
@@ -130,23 +131,8 @@ function App() {
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  const filteredProducts = products.filter((product) => {
-    const matchesSearch =
-      product.name.toLowerCase().includes(search.toLowerCase()) ||
-      product.description.toLowerCase().includes(search.toLowerCase());
-
-    const matchesCategory =
-      selectedCategory === "Все товары" ||
-      product.category === selectedCategory;
-
-    return matchesSearch && matchesCategory;
-  });
-
-  const suggestions = products
-    .filter((product) =>
-      product.name.toLowerCase().includes(search.trim().toLowerCase()),
-    )
-    .slice(0, 5);
+  const filteredProducts = selectCatalogProducts(products, search, selectedCategory);
+  const suggestions = selectSearchSuggestions(products, search);
 
   async function createOrder() {
     setOrderMessage("");
