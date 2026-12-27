@@ -30,7 +30,7 @@ flowchart TB
 
 ### Стало
 
-Коммит [`9367717`](https://github.com/wepopbottles/store_shergin/tree/936771733a5f15dff6822f378ac5c6afef8fb69b) ветки `final/refactored` после [PR #16](https://github.com/wepopbottles/store_shergin/pull/16). При сохранении товара `Admin` передаёт разбор характеристик функции `parseProductSpecifications()`. При оформлении заказа `App` отправляет запрос через `ordersApi.ts` и формирует текст подтверждения через `formatOrderConfirmation()`. Для каталога и подсказок `App` вызывает `selectCatalogProducts()` и `selectSearchSuggestions()` из `catalogSelection.ts`. `ProductPage` получает список фотографий для главного изображения и миниатюр через `resolveProductPhotos()`.
+Коммит [`7d49ba4`](https://github.com/wepopbottles/store_shergin/tree/7d49ba4d58707eb71e9d6b92fbedd0e304bbd17f) ветки `final/refactored` после [PR #18](https://github.com/wepopbottles/store_shergin/pull/18). При сохранении товара `Admin` передаёт разбор характеристик функции `parseProductSpecifications()`. При оформлении заказа `App` отправляет запрос через `ordersApi.ts` и формирует текст подтверждения через `formatOrderConfirmation()`. Для каталога и подсказок `App` вызывает `selectCatalogProducts()` и `selectSearchSuggestions()` из `catalogSelection.ts`. `ProductPage` получает список фотографий для главного изображения и миниатюр через `resolveProductPhotos()`. Серверные обработчики `POST /api/products` и `PUT /api/products/:id` подготавливают поля товара через общую функцию `normalizeProductInput()`.
 
 ```mermaid
 flowchart TB
@@ -57,7 +57,9 @@ flowchart TB
         Api["server.js · API и сессии"]
         Checkout["POST /api/orders · запись заказа"]
         Pricing["order-pricing.js · скидка и статус"]
+        ProductInput["product-input.js<br/>normalizeProductInput()"]
         Api --> Checkout
+        Api -->|POST и PUT товаров| ProductInput
         Checkout --> Pricing
     end
     App & Account & Product & Admin & Orders -->|HTTP| Api
