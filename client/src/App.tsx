@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import Admin from "./Admin";
+import { formatOrderConfirmation } from "./orderConfirmation";
+import { submitOrder } from "./ordersApi";
 import Auth from "./Auth";
 import ProductPage from "./ProductPage";
 import AdminOrders from "./AdminOrders";
@@ -152,42 +154,19 @@ function App() {
     try {
       setOrdering(true);
 
-      const response = await fetch("http://localhost:3000/api/orders", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          items: cart.map((item) => ({
-            productId: item.product.id,
-            quantity: item.quantity,
-          })),
-        }),
-      });
+      const result = await submitOrder(
+        cart.map((item) => ({
+          productId: item.product.id,
+          quantity: item.quantity,
+        })),
+      );
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        setOrderMessage(data.message || "Ошибка оформления заказа");
+      if (!result.ok) {
+        setOrderMessage(result.message || "Ошибка оформления заказа");
         return;
       }
 
-      let message =
-        `Заказ №${data.order.id} оформлен. ` +
-        `Сумма: ${Number(data.total).toLocaleString("ru-RU")} ₽.`;
-
-      if (Number(data.discount) > 0) {
-        message += ` Скидка: ${Number(data.discount).toLocaleString("ru-RU")} ₽.`;
-      }
-
-      if (data.becameRegular) {
-        message +=
-          " Вы стали постоянным покупателем! " +
-          "В следующих заказах будет скидка 2%.";
-      }
-
-      setOrderMessage(message);
+      setOrderMessage(formatOrderConfirmation(result.receipt));
       setCart([]);
     } catch {
       setOrderMessage("Не удалось подключиться к серверу");
