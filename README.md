@@ -30,7 +30,7 @@ flowchart TB
 
 ### Стало
 
-Коммит [`2609bc0`](https://github.com/wepopbottles/store_shergin/tree/2609bc0f321c8fa11c31046b6122748c76aeb1f5) ветки `final/refactored` после [PR #24](https://github.com/wepopbottles/store_shergin/pull/24). При сохранении товара `Admin` передаёт разбор характеристик функции `parseProductSpecifications()`. При оформлении заказа `App` отправляет запрос через `ordersApi.ts` и формирует текст подтверждения через `formatOrderConfirmation()`. Для каталога и подсказок `App` вызывает `selectCatalogProducts()` и `selectSearchSuggestions()` из `catalogSelection.ts`. `ProductPage` получает список фотографий для главного изображения и миниатюр через `resolveProductPhotos()`. Серверные обработчики `POST /api/products` и `PUT /api/products/:id` подготавливают поля товара через общую функцию `normalizeProductInput()`. При загрузке заказов `toAdminOrder()` объединяет имя, email и телефон в объект `customer`, который используют карточки заказов и Excel-выгрузка. Позиция корзины хранит `productId`, `name`, `price`, `image` и `quantity` напрямую. В `Reviews.tsx` новые имена отражают проверку доступности формы и отправку отзыва.
+Коммит [`dc9dfbd`](https://github.com/wepopbottles/store_shergin/tree/dc9dfbdef476d7d5c172908398e6ce7b8963ae8a) ветки `final/refactored` после [PR #26](https://github.com/wepopbottles/store_shergin/pull/26). При сохранении товара `Admin` передаёт разбор характеристик функции `parseProductSpecifications()`. При оформлении заказа `App` отправляет запрос через `ordersApi.ts` и формирует текст подтверждения через `formatOrderConfirmation()`. Для каталога и подсказок `App` вызывает `selectCatalogProducts()` и `selectSearchSuggestions()` из `catalogSelection.ts`. `ProductPage` получает список фотографий для главного изображения и миниатюр через `resolveProductPhotos()`. Серверные обработчики `POST /api/products` и `PUT /api/products/:id` подготавливают поля товара через общую функцию `normalizeProductInput()`. При загрузке заказов `toAdminOrder()` объединяет имя, email и телефон в объект `customer`, который используют карточки заказов и Excel-выгрузка. Позиция корзины хранит `productId`, `name`, `price`, `image` и `quantity` напрямую. В `Reviews.tsx` новые имена отражают проверку доступности формы и отправку отзыва. Клиент берёт общий адрес API из `apiConfig.ts` через настройку `VITE_API_URL`.
 
 ```mermaid
 flowchart TB
@@ -66,6 +66,7 @@ flowchart TB
         Api -->|POST и PUT товаров| ProductInput
         Checkout --> Pricing
     end
+    Web -.->|общий адрес API| ApiConfig["apiConfig.ts · VITE_API_URL"]
     App & Account & Product & Admin & Orders -->|HTTP| Api
     OrdersApi -->|POST /api/orders| Api
     Api & Checkout --> Db[("PostgreSQL · db.js")]
