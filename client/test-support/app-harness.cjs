@@ -11,7 +11,9 @@ function createAppRenderer(states, fetch) {
     useState(initial) {
       const index = stateIndex++;
       if (!states.has(index)) states.set(index, initial);
-      return [states.get(index), (value) => states.set(index, value)];
+      return [states.get(index), (value) => {
+        states.set(index, typeof value === "function" ? value(states.get(index)) : value);
+      }];
     },
     useEffect() {},
   };

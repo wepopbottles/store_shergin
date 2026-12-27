@@ -3,8 +3,8 @@ const assert = require("node:assert/strict");
 const { createAppRenderer } = require("../test-support/app-harness.cjs");
 
 const cart = [
-  { product: { id: 7, name: "Мышь", price: "200" }, quantity: 2 },
-  { product: { id: 8, name: "Кабель", price: "100" }, quantity: 1 },
+  { productId: 7, name: "Мышь", price: "200", image: "", quantity: 2 },
+  { productId: 8, name: "Кабель", price: "100", image: "", quantity: 1 },
 ];
 const receipt = { order: { id: 15 }, total: 500, discount: 0, becameRegular: false };
 
