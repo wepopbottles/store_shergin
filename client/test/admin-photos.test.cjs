@@ -59,6 +59,10 @@ function renderAdmin(products = []) {
   new Function("require", "exports", "URL", "fetch", outputText)((id) => {
     if (id === "react") return react;
     if (id === "react/jsx-runtime") return { jsx, jsxs: jsx };
+    if (id === "./productSpecifications") {
+      const modulePath = resolve(__dirname, "../src/productSpecifications.ts");
+      return require(modulePath);
+    }
     throw new Error(`Unexpected import: ${id}`);
   }, exports, url, fetch);
 
@@ -100,6 +104,11 @@ function renderAdmin(products = []) {
       render();
     },
     unmount() { for (const effect of effects) effect.cleanup?.(); },
+    enterSpecifications(value) {
+      findAll((node) => node.type === "textarea" && typeof node.props.placeholder === "string"
+        && node.props.placeholder.includes("характеристики"), tree)[0].props.onChange({ target: { value } });
+      render();
+    },
     async save() {
       await findAll((node) => node.type === "form", tree)[0].props.onSubmit({ preventDefault() {} });
       render();
@@ -178,3 +187,25 @@ test("unmount releases every allocated object URL", async () => {
   admin.unmount();
   assert.deepEqual([...admin.revoked].sort(), [...admin.created].sort());
 });
+
+const specificationCases = [
+  ["empty input", "", {}],
+  ["one specification", "Бренд: Samsung", { Бренд: "Samsung" }],
+  ["surrounding spaces", "  Бренд  :  Samsung  ", { Бренд: "Samsung" }],
+  ["missing separator", "Samsung", {}],
+  ["empty key", ": Samsung", {}],
+  ["empty value", "Бренд:   ", {}],
+  ["colon inside the value", "Формат: 16:9", { Формат: "16:9" }],
+  ["duplicate key", "Цвет: белый\nЦвет: чёрный", { Цвет: "чёрный" }],
+];
+
+for (const [name, input, expected] of specificationCases) {
+  test(`specifications preserve the expected payload for ${name}`, async () => {
+    const admin = await setup();
+    admin.enterSpecifications(input);
+    await admin.save();
+    const saves = admin.requests.filter(({ options }) => options?.method === "POST");
+    assert.equal(saves.length, 1);
+    assert.deepEqual(JSON.parse(saves[0].options.body).specifications, expected);
+  });
+}

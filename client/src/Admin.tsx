@@ -1,3 +1,4 @@
+import { parseProductSpecifications } from "./productSpecifications";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type Product = {
@@ -187,21 +188,7 @@ function Admin() {
       // Объединяем старые и новые фотографии
       const images = [...existingImages, ...uploadedImages];
 
-      // Превращаем текст характеристик в объект
-      const specifications: Record<string, string> = {};
-
-      product.specificationsText.split("\n").forEach((line) => {
-        const separatorIndex = line.indexOf(":");
-
-        if (separatorIndex !== -1) {
-          const key = line.slice(0, separatorIndex).trim();
-          const value = line.slice(separatorIndex + 1).trim();
-
-          if (key && value) {
-            specifications[key] = value;
-          }
-        }
-      });
+      const specifications = parseProductSpecifications(product.specificationsText);
 
       const url = editId
         ? `${API_URL}/api/products/${editId}`
