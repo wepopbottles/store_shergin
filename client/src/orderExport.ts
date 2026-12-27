@@ -1,32 +1,14 @@
 import * as XLSX from "xlsx";
 
-type OrderItem = {
-  name: string;
-  quantity: number;
-  price: string;
-};
+import type { AdminOrder } from "./adminOrder";
 
-export type Order = {
-  id: number;
-  order_number: number;
-  name: string;
-  email: string;
-  phone: string | null;
-  total: string;
-  discount: string;
-  order_date: string;
-  delivery_date: string;
-  status: string;
-  items: OrderItem[];
-};
-
-export function downloadOrdersExcel(orders: readonly Order[]) {
+export function downloadOrdersExcel(orders: readonly AdminOrder[]) {
   // Первая вкладка — общая информация о заказах
   const orderRows = orders.map((order) => ({
     "Номер заказа": order.order_number,
-    Покупатель: order.name,
-    Email: order.email,
-    Телефон: order.phone || "Не указан",
+    Покупатель: order.customer.name,
+    Email: order.customer.email,
+    Телефон: order.customer.phone || "Не указан",
     "Дата заказа": new Date(order.order_date).toLocaleString("ru-RU"),
     "Дата доставки": new Date(order.delivery_date).toLocaleDateString(
       "ru-RU",
@@ -40,7 +22,7 @@ export function downloadOrdersExcel(orders: readonly Order[]) {
   const itemRows = orders.flatMap((order) =>
     order.items.map((item) => ({
       "Номер заказа": order.order_number,
-      Покупатель: order.name,
+      Покупатель: order.customer.name,
       Товар: item.name,
       Количество: item.quantity,
       "Цена за единицу": Number(item.price),
