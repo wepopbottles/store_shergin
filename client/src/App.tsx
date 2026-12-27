@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import MyOrders from "./MyOrders";
 import Admin from "./Admin";
 import Auth from "./Auth";
 import ProductPage from "./ProductPage";
@@ -39,17 +38,6 @@ const categories = [
   "Бытовая техника",
   "Другое",
 ];
-
-function getCategory(product: Product) {
-  const name = product.name.toLowerCase();
-
-  if (name.includes("науш")) return "Наушники";
-  if (name.includes("клав")) return "Клавиатуры";
-  if (name.includes("мыш")) return "Мыши";
-  if (name.includes("монитор")) return "Мониторы";
-
-  return "Другое";
-}
 
 type AppUser = {
   id: number;
