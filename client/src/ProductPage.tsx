@@ -1,6 +1,6 @@
-
 import { useEffect, useState } from "react";
 import Reviews from "./Reviews";
+import { resolveProductPhotos } from "./productPhotos";
 import "./App.css";
 
 type Product = {
@@ -38,13 +38,7 @@ function ProductPage({ productId }: Props) {
       .then((data) => {
         setProduct(data);
 
-        const photos =
-          data.images?.length > 0
-            ? data.images
-            : data.image
-              ? [data.image]
-              : [];
-
+        const photos = resolveProductPhotos(data);
         setSelectedImage(photos[0] || "");
       })
       .catch(() => {
@@ -63,12 +57,7 @@ function ProductPage({ productId }: Props) {
     return <div className="product-page">{error || "Товар не найден"}</div>;
   }
 
-  const photos =
-    product.images?.length > 0
-      ? product.images
-      : product.image
-        ? [product.image]
-        : [];
+  const photos = resolveProductPhotos(product);
 
   return (
     <div className="product-page">
