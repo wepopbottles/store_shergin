@@ -1,10 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
-const { resolve } = require("node:path");
-const ts = require("typescript");
+const { createAppRenderer } = require("../test-support/app-harness.cjs");
 
-const src = resolve(__dirname, "../src");
 const cart = [
   { product: { id: 7, name: "Мышь", price: "200" }, quantity: 2 },
   { product: { id: 8, name: "Кабель", price: "100" }, quantity: 1 },
@@ -14,35 +11,10 @@ const receipt = { order: { id: 15 }, total: 500, discount: 0, becameRegular: fal
 function checkout(respond) {
   const states = new Map([[1, cart], [2, false], [8, true]]);
   const requests = [];
-  let stateIndex;
-  const jsx = (type, props) => ({ type, props });
-  const fetch = (url, options) => {
+  const render = createAppRenderer(states, (url, options) => {
     requests.push({ url, options });
     return respond();
-  };
-  const react = {
-    useState(initial) {
-      const index = stateIndex++;
-      if (!states.has(index)) states.set(index, initial);
-      return [states.get(index), (value) => states.set(index, value)];
-    },
-    useEffect() {},
-  };
-  function load(filename) {
-    const { outputText } = ts.transpileModule(readFileSync(resolve(src, filename), "utf8"), {
-      compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
-    });
-    const exports = {};
-    new Function("require", "exports", "fetch", "window", outputText)((id) => {
-      if (id === "react") return react;
-      if (id === "react/jsx-runtime") return { jsx, jsxs: jsx };
-      if (id === "./ordersApi" || id === "./orderConfirmation") return load(id + ".ts");
-      if (["./MyOrders", "./Admin", "./Auth", "./ProductPage", "./AdminOrders", "./Profile", "./App.css"].includes(id)) return {};
-      throw new Error(`Unexpected import: ${id}`);
-    }, exports, fetch, { location: { pathname: "/" } });
-    return exports;
-  }
-  const { default: App } = load("App.tsx");
+  });
 
   function find(predicate, node) {
     if (Array.isArray(node)) {
@@ -54,11 +26,6 @@ function checkout(respond) {
     }
     if (!node?.props) return undefined;
     return predicate(node) ? node : find(predicate, node.props.children);
-  }
-
-  function render() {
-    stateIndex = 0;
-    return App();
   }
 
   function byClass(name) {
