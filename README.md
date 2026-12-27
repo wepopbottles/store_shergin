@@ -30,7 +30,7 @@ flowchart TB
 
 ### Стало
 
-Коммит [`7d49ba4`](https://github.com/wepopbottles/store_shergin/tree/7d49ba4d58707eb71e9d6b92fbedd0e304bbd17f) ветки `final/refactored` после [PR #18](https://github.com/wepopbottles/store_shergin/pull/18). При сохранении товара `Admin` передаёт разбор характеристик функции `parseProductSpecifications()`. При оформлении заказа `App` отправляет запрос через `ordersApi.ts` и формирует текст подтверждения через `formatOrderConfirmation()`. Для каталога и подсказок `App` вызывает `selectCatalogProducts()` и `selectSearchSuggestions()` из `catalogSelection.ts`. `ProductPage` получает список фотографий для главного изображения и миниатюр через `resolveProductPhotos()`. Серверные обработчики `POST /api/products` и `PUT /api/products/:id` подготавливают поля товара через общую функцию `normalizeProductInput()`.
+Коммит [`9aa48f3`](https://github.com/wepopbottles/store_shergin/tree/9aa48f322d68a528951669ca15baa921e8c65733) ветки `final/refactored` после [PR #20](https://github.com/wepopbottles/store_shergin/pull/20). При сохранении товара `Admin` передаёт разбор характеристик функции `parseProductSpecifications()`. При оформлении заказа `App` отправляет запрос через `ordersApi.ts` и формирует текст подтверждения через `formatOrderConfirmation()`. Для каталога и подсказок `App` вызывает `selectCatalogProducts()` и `selectSearchSuggestions()` из `catalogSelection.ts`. `ProductPage` получает список фотографий для главного изображения и миниатюр через `resolveProductPhotos()`. Серверные обработчики `POST /api/products` и `PUT /api/products/:id` подготавливают поля товара через общую функцию `normalizeProductInput()`. При загрузке заказов `toAdminOrder()` объединяет имя, email и телефон в объект `customer`, который используют карточки заказов и Excel-выгрузка.
 
 ```mermaid
 flowchart TB
@@ -51,7 +51,9 @@ flowchart TB
         App --> OrdersApi & Confirmation & CatalogSelection
         Specifications["productSpecifications.ts<br/>parseProductSpecifications()"]
         Admin --> Photos & Specifications
+        Customer["AdminOrder.customer<br/>имя · email · телефон"]
         Orders --> Export
+        Orders & Export --> Customer
     end
     subgraph Backend["Сервер · Express"]
         Api["server.js · API и сессии"]
