@@ -1,3 +1,4 @@
+import { API_URL } from "./apiConfig";
 import { useEffect, useState } from "react";
 import Reviews from "./Reviews";
 import { resolveProductPhotos } from "./productPhotos";
@@ -27,7 +28,7 @@ function ProductPage({ productId }: Props) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch(`http://localhost:3000/api/products/${productId}`)
+    fetch(`${API_URL}/api/products/${productId}`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Товар не найден");

@@ -1,3 +1,4 @@
+import { API_URL } from "./apiConfig";
 import { useEffect, useState } from "react";
 import "./App.css";
 
@@ -36,7 +37,7 @@ function Profile() {
   useEffect(() => {
     async function loadProfile() {
       try {
-        const userResponse = await fetch("http://localhost:3000/api/auth/me", {
+        const userResponse = await fetch(`${API_URL}/api/auth/me`, {
           credentials: "include",
         });
 
@@ -50,7 +51,7 @@ function Profile() {
         setUser(userData.user);
 
         const ordersResponse = await fetch(
-          "http://localhost:3000/api/my-orders",
+          `${API_URL}/api/my-orders`,
           { credentials: "include" },
         );
 
@@ -71,7 +72,7 @@ function Profile() {
   }, []);
 
   async function logout() {
-    await fetch("http://localhost:3000/api/logout", {
+    await fetch(`${API_URL}/api/logout`, {
       method: "POST",
       credentials: "include",
     });

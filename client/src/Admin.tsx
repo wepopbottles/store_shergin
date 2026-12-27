@@ -1,3 +1,4 @@
+import { API_URL } from "./apiConfig";
 import { parseProductSpecifications } from "./productSpecifications";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -34,8 +35,6 @@ const emptyProduct: ProductForm = {
   category: "Другое",
   specificationsText: "",
 };
-
-const API_URL = "http://localhost:3000";
 
 const categories = [
   "Смартфоны",

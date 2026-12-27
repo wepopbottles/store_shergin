@@ -49,6 +49,7 @@ function mountReviews({
   };
   const exports = {};
   new Function("require", "exports", "fetch", outputText)((id) => {
+      if (id === "./apiConfig") return require("../src/apiConfig.ts");
     if (id === "react") return react;
     if (id === "react/jsx-runtime") return { jsx, jsxs: jsx };
     throw new Error(`Unexpected import: ${id}`);

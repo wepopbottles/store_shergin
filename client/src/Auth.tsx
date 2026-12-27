@@ -1,3 +1,4 @@
+import { API_URL } from "./apiConfig";
 import { useEffect, useState, type FormEvent } from "react";
 
 type User = {
@@ -33,7 +34,7 @@ function Auth({ onUserChange }: AuthProps) {
   }
 
   useEffect(() => {
-    fetch("http://localhost:3000/api/auth/me", {
+    fetch(`${API_URL}/api/auth/me`, {
       credentials: "include",
     })
       .then((response) => response.json())
@@ -43,7 +44,7 @@ function Auth({ onUserChange }: AuthProps) {
 
   useEffect(() => {
     if (isRegister && profileOpen) {
-      fetch("http://localhost:3000/api/captcha", {
+      fetch(`${API_URL}/api/captcha`, {
         credentials: "include",
       })
         .then((response) => response.json())
@@ -57,8 +58,8 @@ function Auth({ onUserChange }: AuthProps) {
     setMessage("");
 
     const url = isRegister
-      ? "http://localhost:3000/api/register"
-      : "http://localhost:3000/api/login";
+      ? `${API_URL}/api/register`
+      : `${API_URL}/api/login`;
 
     const body = isRegister
       ? { name, email, phone, password, captchaAnswer }
@@ -92,7 +93,7 @@ function Auth({ onUserChange }: AuthProps) {
 
   async function logout() {
     try {
-      const response = await fetch("http://localhost:3000/api/logout", {
+      const response = await fetch(`${API_URL}/api/logout`, {
         method: "POST",
         credentials: "include",
       });

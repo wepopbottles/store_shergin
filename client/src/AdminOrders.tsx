@@ -1,3 +1,4 @@
+import { API_URL } from "./apiConfig";
 import { useEffect, useState } from "react";
 import { toAdminOrder, type AdminOrder, type AdminOrderResponse } from "./adminOrder";
 import { downloadOrdersExcel } from "./orderExport";
@@ -14,7 +15,7 @@ function AdminOrders() {
 
   async function fetchOrders() {
     try {
-      const response = await fetch("http://localhost:3000/api/admin/orders", {
+      const response = await fetch(`${API_URL}/api/admin/orders`, {
         credentials: "include",
       });
 
