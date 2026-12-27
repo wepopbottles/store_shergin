@@ -30,7 +30,7 @@ flowchart TB
 
 ### Стало
 
-Коммит [`30e24e8`](https://github.com/wepopbottles/store_shergin/tree/30e24e81a7728e73e5c2627bcb93b09f67e1f06d) ветки `final/refactored` после [PR #14](https://github.com/wepopbottles/store_shergin/pull/14). При сохранении товара `Admin` передаёт разбор характеристик функции `parseProductSpecifications()`. При оформлении заказа `App` отправляет запрос через `ordersApi.ts` и формирует текст подтверждения через `formatOrderConfirmation()`. Для каталога и подсказок `App` вызывает `selectCatalogProducts()` и `selectSearchSuggestions()` из `catalogSelection.ts`.
+Коммит [`9367717`](https://github.com/wepopbottles/store_shergin/tree/936771733a5f15dff6822f378ac5c6afef8fb69b) ветки `final/refactored` после [PR #16](https://github.com/wepopbottles/store_shergin/pull/16). При сохранении товара `Admin` передаёт разбор характеристик функции `parseProductSpecifications()`. При оформлении заказа `App` отправляет запрос через `ordersApi.ts` и формирует текст подтверждения через `formatOrderConfirmation()`. Для каталога и подсказок `App` вызывает `selectCatalogProducts()` и `selectSearchSuggestions()` из `catalogSelection.ts`. `ProductPage` получает список фотографий для главного изображения и миниатюр через `resolveProductPhotos()`.
 
 ```mermaid
 flowchart TB
@@ -44,7 +44,9 @@ flowchart TB
         Export["orderExport.ts · выгрузка Excel"]
         OrdersApi["ordersApi.ts · submitOrder()"]
         Confirmation["orderConfirmation.ts<br/>formatOrderConfirmation()"]
+        ProductPhotos["productPhotos.ts<br/>resolveProductPhotos()"]
         App --> Account & Product & Admin & Orders
+        Product --> ProductPhotos
         CatalogSelection["catalogSelection.ts<br/>selectCatalogProducts() · selectSearchSuggestions()"]
         App --> OrdersApi & Confirmation & CatalogSelection
         Specifications["productSpecifications.ts<br/>parseProductSpecifications()"]
