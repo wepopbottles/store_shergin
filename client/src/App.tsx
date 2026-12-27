@@ -22,7 +22,10 @@ type Product = {
 };
 
 type CartItem = {
-  product: Product;
+  productId: number;
+  name: string;
+  price: string;
+  image: string;
   quantity: number;
 };
 
@@ -89,18 +92,19 @@ function App() {
   function addToCart(product: Product) {
     setCart((currentCart) => {
       const existingItem = currentCart.find(
-        (item) => item.product.id === product.id,
+        (item) => item.productId === product.id,
       );
 
       if (existingItem) {
         return currentCart.map((item) =>
-          item.product.id === product.id
+          item.productId === product.id
             ? { ...item, quantity: item.quantity + 1 }
             : item,
         );
       }
 
-      return [...currentCart, { product, quantity: 1 }];
+      const { id: productId, name, price, image } = product;
+      return [...currentCart, { productId, name, price, image, quantity: 1 }];
     });
 
     setCartOpen(true);
@@ -110,7 +114,7 @@ function App() {
     setCart((currentCart) =>
       currentCart
         .map((item) =>
-          item.product.id === productId
+          item.productId === productId
             ? { ...item, quantity: item.quantity + amount }
             : item,
         )
@@ -120,12 +124,12 @@ function App() {
 
   function removeFromCart(productId: number) {
     setCart((currentCart) =>
-      currentCart.filter((item) => item.product.id !== productId),
+      currentCart.filter((item) => item.productId !== productId),
     );
   }
 
   const total = cart.reduce(
-    (sum, item) => sum + Number(item.product.price) * item.quantity,
+    (sum, item) => sum + Number(item.price) * item.quantity,
     0,
   );
 
@@ -142,7 +146,7 @@ function App() {
 
       const result = await submitOrder(
         cart.map((item) => ({
-          productId: item.product.id,
+          productId: item.productId,
           quantity: item.quantity,
         })),
       );
@@ -460,12 +464,12 @@ function App() {
               <>
                 <div className="cart-items">
                   {cart.map((item) => (
-                    <div className="cart-item" key={item.product.id}>
+                    <div className="cart-item" key={item.productId}>
                       <div className="cart-item-image">
-                        {item.product.image ? (
+                        {item.image ? (
                           <img
-                            src={item.product.image}
-                            alt={item.product.name}
+                            src={item.image}
+                            alt={item.name}
                           />
                         ) : (
                           <span>✦</span>
@@ -473,15 +477,15 @@ function App() {
                       </div>
 
                       <div className="cart-item-info">
-                        <strong>{item.product.name}</strong>
+                        <strong>{item.name}</strong>
 
                         <span>
-                          {Number(item.product.price).toLocaleString("ru-RU")} ₽
+                          {Number(item.price).toLocaleString("ru-RU")} ₽
                         </span>
 
                         <div className="quantity">
                           <button
-                            onClick={() => changeQuantity(item.product.id, -1)}
+                            onClick={() => changeQuantity(item.productId, -1)}
                           >
                             −
                           </button>
@@ -489,7 +493,7 @@ function App() {
                           <span>{item.quantity}</span>
 
                           <button
-                            onClick={() => changeQuantity(item.product.id, 1)}
+                            onClick={() => changeQuantity(item.productId, 1)}
                           >
                             +
                           </button>
@@ -498,7 +502,7 @@ function App() {
 
                       <button
                         className="remove-button"
-                        onClick={() => removeFromCart(item.product.id)}
+                        onClick={() => removeFromCart(item.productId)}
                       >
                         ×
                       </button>
