@@ -30,7 +30,7 @@ flowchart TB
 
 ### Стало
 
-Коммит [`1381dfe`](https://github.com/wepopbottles/store_shergin/tree/1381dfe3901a634e4db67a005b2d198ed8501f30) ветки `final/refactored` после [PR #6](https://github.com/wepopbottles/store_shergin/pull/6). Три изменения отмечены в тех же частях системы.
+Коммит [`19b9aa4`](https://github.com/wepopbottles/store_shergin/tree/19b9aa4233411cd8448ebb68d631131d1d8e8f02) ветки `final/refactored` после [PR #8](https://github.com/wepopbottles/store_shergin/pull/8). Этот PR устранил ошибки сборки в `App.tsx`. Архитектурные связи на схеме сохранились.
 
 ```mermaid
 flowchart TB
