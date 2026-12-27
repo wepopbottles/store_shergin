@@ -49,6 +49,7 @@ async function mountOrders(orders, ok = true) {
     });
     const exports = {};
     new Function("require", "exports", "fetch", outputText)((id) => {
+      if (id === "./apiConfig") return require("../src/apiConfig.ts");
       if (Object.hasOwn(stubs, id)) return stubs[id];
       return load(path.resolve(path.dirname(file), id + ".ts"));
     }, exports, fetch);

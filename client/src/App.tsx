@@ -1,3 +1,4 @@
+import { API_URL } from "./apiConfig";
 import { selectCatalogProducts, selectSearchSuggestions } from "./catalogSelection";
 import { useEffect, useState } from "react";
 import Admin from "./Admin";
@@ -70,7 +71,7 @@ function App() {
   const [ordering, setOrdering] = useState(false);
 
   useEffect(() => {
-    fetch("http://localhost:3000/api/products")
+    fetch(`${API_URL}/api/products`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Ошибка загрузки");

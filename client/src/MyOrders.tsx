@@ -1,3 +1,4 @@
+import { API_URL } from "./apiConfig";
 import { useEffect, useState } from "react";
 
 type OrderItem = {
@@ -22,7 +23,7 @@ function MyOrders() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    fetch("http://localhost:3000/api/auth/me", {
+    fetch(`${API_URL}/api/auth/me`, {
       credentials: "include",
     })
       .then((response) => response.json())
@@ -33,7 +34,7 @@ function MyOrders() {
 
         setIsLoggedIn(true);
 
-        return fetch("http://localhost:3000/api/my-orders", {
+        return fetch(`${API_URL}/api/my-orders`, {
           credentials: "include",
         });
       })

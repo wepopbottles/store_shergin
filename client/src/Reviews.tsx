@@ -1,4 +1,4 @@
-
+import { API_URL } from "./apiConfig";
 import { useEffect, useState } from "react";
 
 type Review = {
@@ -24,7 +24,7 @@ function Reviews({ productId }: Props) {
   async function loadReviews() {
     try {
       const response = await fetch(
-        `http://localhost:3000/api/products/${productId}/reviews`
+        `${API_URL}/api/products/${productId}/reviews`
       );
 
       const data = await response.json();
@@ -40,7 +40,7 @@ function Reviews({ productId }: Props) {
   async function checkReviewEligibility() {
     try {
       const response = await fetch(
-        `http://localhost:3000/api/products/${productId}/can-review`,
+        `${API_URL}/api/products/${productId}/can-review`,
         {
           credentials: "include",
         }
@@ -67,7 +67,7 @@ function Reviews({ productId }: Props) {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/products/${productId}/reviews`,
+        `${API_URL}/api/products/${productId}/reviews`,
         {
           method: "POST",
           headers: {
