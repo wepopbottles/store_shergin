@@ -19,7 +19,7 @@ function Reviews({ productId }: Props) {
   const [comment, setComment] = useState("");
   const [message, setMessage] = useState("");
   const [canReview, setCanReview] = useState(false);
-  const [checking, setChecking] = useState(true);
+  const [isCheckingReviewEligibility, setIsCheckingReviewEligibility] = useState(true);
 
   async function loadReviews() {
     try {
@@ -37,7 +37,7 @@ function Reviews({ productId }: Props) {
     }
   }
 
-  async function checkPurchase() {
+  async function checkReviewEligibility() {
     try {
       const response = await fetch(
         `http://localhost:3000/api/products/${productId}/can-review`,
@@ -52,16 +52,16 @@ function Reviews({ productId }: Props) {
     } catch {
       setCanReview(false);
     } finally {
-      setChecking(false);
+      setIsCheckingReviewEligibility(false);
     }
   }
 
   useEffect(() => {
     loadReviews();
-    checkPurchase();
+    checkReviewEligibility();
   }, [productId]);
 
-  async function addReview(event: React.FormEvent) {
+  async function submitReview(event: React.FormEvent) {
     event.preventDefault();
     setMessage("");
 
@@ -93,7 +93,7 @@ function Reviews({ productId }: Props) {
       setRating("5");
 
       await loadReviews();
-      await checkPurchase();
+      await checkReviewEligibility();
     } catch {
       setMessage("Не удалось подключиться к серверу");
     }
@@ -127,10 +127,10 @@ function Reviews({ productId }: Props) {
       <div className="review-form">
         <h3>Оставить отзыв</h3>
 
-        {checking ? (
+        {isCheckingReviewEligibility ? (
           <p>Проверяем возможность оставить отзыв...</p>
         ) : canReview ? (
-          <form onSubmit={addReview}>
+          <form onSubmit={submitReview}>
             <label>Оценка:</label>
 
             <select
