@@ -42,6 +42,7 @@ async function mountProductPage(photos) {
   const exports = {};
   new Function("require", "exports", "fetch", outputText)((id) => {
       if (id === "./apiConfig") return require("../src/apiConfig.ts");
+      if (id === "./formatRubles") return require("../src/formatRubles.ts");
     if (id === "react") return react;
     if (id === "react/jsx-runtime") return { jsx, jsxs: jsx };
     if (id === "./Reviews" || id === "./App.css") return {};

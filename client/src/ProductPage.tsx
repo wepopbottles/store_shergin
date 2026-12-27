@@ -1,3 +1,4 @@
+import { formatRubles } from "./formatRubles";
 import { API_URL } from "./apiConfig";
 import { useEffect, useState } from "react";
 import Reviews from "./Reviews";
@@ -120,7 +121,7 @@ function ProductPage({ productId }: Props) {
           </div>
 
           <h2>
-            {Number(product.price).toLocaleString("ru-RU")} ₽
+            {formatRubles(product.price)}
           </h2>
 
           <p>{product.description}</p>

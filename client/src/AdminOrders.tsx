@@ -1,3 +1,4 @@
+import { formatRubles } from "./formatRubles";
 import { API_URL } from "./apiConfig";
 import { useEffect, useState } from "react";
 import { toAdminOrder, type AdminOrder, type AdminOrderResponse } from "./adminOrder";
@@ -77,10 +78,7 @@ function AdminOrders() {
         <div className="orders-summary-card">
           <span>Общая сумма заказов</span>
           <strong>
-            {orders
-              .reduce((sum, order) => sum + Number(order.total), 0)
-              .toLocaleString("ru-RU")}{" "}
-            ₽
+            {formatRubles(orders.reduce((sum, order) => sum + Number(order.total), 0))}
           </strong>
         </div>
       </div>
@@ -106,7 +104,7 @@ function AdminOrders() {
 
                 <div className="orders-card-total">
                   <strong>
-                    {Number(order.total).toLocaleString("ru-RU")} ₽
+                    {formatRubles(order.total)}
                   </strong>
                   <span>{order.status}</span>
                 </div>
@@ -122,7 +120,7 @@ function AdminOrders() {
                   {new Date(order.delivery_date).toLocaleDateString("ru-RU")}
                 </span>
                 <span>
-                  Скидка: {Number(order.discount).toLocaleString("ru-RU")} ₽
+                  Скидка: {formatRubles(order.discount)}
                 </span>
               </div>
 

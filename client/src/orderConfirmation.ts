@@ -1,12 +1,13 @@
+import { formatRubles } from "./formatRubles";
 import type { OrderReceipt } from "./ordersApi";
 
 export function formatOrderConfirmation(data: OrderReceipt): string {
   let message =
     `Заказ №${data.order.id} оформлен. ` +
-    `Сумма: ${Number(data.total).toLocaleString("ru-RU")} ₽.`;
+    `Сумма: ${formatRubles(data.total)}.`;
 
   if (Number(data.discount) > 0) {
-    message += ` Скидка: ${Number(data.discount).toLocaleString("ru-RU")} ₽.`;
+    message += ` Скидка: ${formatRubles(data.discount)}.`;
   }
 
   if (data.becameRegular) {

@@ -1,3 +1,4 @@
+import { formatRubles } from "./formatRubles";
 import { API_URL } from "./apiConfig";
 import { useEffect, useState } from "react";
 
@@ -87,17 +88,17 @@ function MyOrders() {
             {order.items.map((item, index) => (
               <li key={index}>
                 {item.name} — {item.quantity} шт. ×{" "}
-                {Number(item.price).toLocaleString("ru-RU")} ₽
+                {formatRubles(item.price)}
               </li>
             ))}
           </ul>
 
           {Number(order.discount) > 0 && (
-            <p>Скидка: {Number(order.discount).toLocaleString("ru-RU")} ₽</p>
+            <p>Скидка: {formatRubles(order.discount)}</p>
           )}
 
           <strong>
-            Итого: {Number(order.total).toLocaleString("ru-RU")} ₽
+            Итого: {formatRubles(order.total)}
           </strong>
         </div>
       ))}
