@@ -30,14 +30,14 @@ flowchart TB
 
 ### Стало
 
-Коммит [`127fe47`](https://github.com/wepopbottles/store_shergin/tree/127fe4796f18317518d12bfafe1fa78028f0f8e8) ветки `final/refactored` после [PR #22](https://github.com/wepopbottles/store_shergin/pull/22). При сохранении товара `Admin` передаёт разбор характеристик функции `parseProductSpecifications()`. При оформлении заказа `App` отправляет запрос через `ordersApi.ts` и формирует текст подтверждения через `formatOrderConfirmation()`. Для каталога и подсказок `App` вызывает `selectCatalogProducts()` и `selectSearchSuggestions()` из `catalogSelection.ts`. `ProductPage` получает список фотографий для главного изображения и миниатюр через `resolveProductPhotos()`. Серверные обработчики `POST /api/products` и `PUT /api/products/:id` подготавливают поля товара через общую функцию `normalizeProductInput()`. При загрузке заказов `toAdminOrder()` объединяет имя, email и телефон в объект `customer`, который используют карточки заказов и Excel-выгрузка. Позиция корзины хранит `productId`, `name`, `price`, `image` и `quantity` напрямую.
+Коммит [`2609bc0`](https://github.com/wepopbottles/store_shergin/tree/2609bc0f321c8fa11c31046b6122748c76aeb1f5) ветки `final/refactored` после [PR #24](https://github.com/wepopbottles/store_shergin/pull/24). При сохранении товара `Admin` передаёт разбор характеристик функции `parseProductSpecifications()`. При оформлении заказа `App` отправляет запрос через `ordersApi.ts` и формирует текст подтверждения через `formatOrderConfirmation()`. Для каталога и подсказок `App` вызывает `selectCatalogProducts()` и `selectSearchSuggestions()` из `catalogSelection.ts`. `ProductPage` получает список фотографий для главного изображения и миниатюр через `resolveProductPhotos()`. Серверные обработчики `POST /api/products` и `PUT /api/products/:id` подготавливают поля товара через общую функцию `normalizeProductInput()`. При загрузке заказов `toAdminOrder()` объединяет имя, email и телефон в объект `customer`, который используют карточки заказов и Excel-выгрузка. Позиция корзины хранит `productId`, `name`, `price`, `image` и `quantity` напрямую. В `Reviews.tsx` новые имена отражают проверку доступности формы и отправку отзыва.
 
 ```mermaid
 flowchart TB
     subgraph Web["Клиент · React"]
         App["App · каталог и корзина"]
         Account["Auth · Profile"]
-        Product["ProductPage · Reviews"]
+        Product["ProductPage · Reviews.tsx<br/>checkReviewEligibility() · submitReview()<br/>isCheckingReviewEligibility"]
         Admin["Admin · товары и фотографии"]
         Orders["AdminOrders · заказы"]
         Photos["SelectedPhoto<br/>файл и ссылка предпросмотра"]
