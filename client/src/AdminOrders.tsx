@@ -1,25 +1,5 @@
 import { useEffect, useState } from "react";
-import * as XLSX from "xlsx";
-
-type OrderItem = {
-  name: string;
-  quantity: number;
-  price: string;
-};
-
-type Order = {
-  id: number;
-  order_number: number;
-  name: string;
-  email: string;
-  phone: string | null;
-  total: string;
-  discount: string;
-  order_date: string;
-  delivery_date: string;
-  status: string;
-  items: OrderItem[];
-};
+import { downloadOrdersExcel, type Order } from "./orderExport";
 
 function AdminOrders() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -52,48 +32,6 @@ function AdminOrders() {
     }
   }
 
-  function downloadExcel() {
-    // Первая вкладка — общая информация о заказах
-    const orderRows = orders.map((order) => ({
-      "Номер заказа": order.order_number,
-      Покупатель: order.name,
-      Email: order.email,
-      Телефон: order.phone || "Не указан",
-      "Дата заказа": new Date(order.order_date).toLocaleString("ru-RU"),
-      "Дата доставки": new Date(order.delivery_date).toLocaleDateString(
-        "ru-RU",
-      ),
-      "Сумма заказа": Number(order.total),
-      Скидка: Number(order.discount),
-      Статус: order.status,
-    }));
-
-    // Вторая вкладка — товары в каждом заказе
-    const itemRows = orders.flatMap((order) =>
-      order.items.map((item) => ({
-        "Номер заказа": order.order_number,
-        Покупатель: order.name,
-        Товар: item.name,
-        Количество: item.quantity,
-        "Цена за единицу": Number(item.price),
-        Стоимость: Number(item.price) * item.quantity,
-      })),
-    );
-
-    const workbook = XLSX.utils.book_new();
-
-    const ordersSheet = XLSX.utils.json_to_sheet(orderRows);
-    const itemsSheet = XLSX.utils.json_to_sheet(itemRows);
-
-    XLSX.utils.book_append_sheet(workbook, ordersSheet, "Заказы");
-    XLSX.utils.book_append_sheet(workbook, itemsSheet, "Состав заказов");
-
-    XLSX.writeFile(
-      workbook,
-      `NOVA_заказы_${new Date().toISOString().slice(0, 10)}.xlsx`,
-    );
-  }
-
   if (loading) {
     return <div className="admin-orders-page">Загружаем заказы...</div>;
   }
@@ -117,7 +55,7 @@ function AdminOrders() {
 
           <button
             className="orders-excel-button"
-            onClick={downloadExcel}
+            onClick={() => downloadOrdersExcel(orders)}
             disabled={orders.length === 0}
           >
             ↓ Скачать Excel
