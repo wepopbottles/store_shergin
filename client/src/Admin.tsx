@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type Product = {
   id: number;
@@ -51,6 +51,11 @@ const categories = [
   "Другое",
 ];
 
+type SelectedPhoto = {
+  file: File;
+  previewUrl: string;
+};
+
 function Admin() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
@@ -61,11 +66,8 @@ function Admin() {
   // Уже загруженные фотографии товара
   const [existingImages, setExistingImages] = useState<string[]>([]);
 
-  // Новые фотографии, выбранные с компьютера
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-
-  // Ссылки для предварительного просмотра новых фотографий
-  const [previewImages, setPreviewImages] = useState<string[]>([]);
+  const [selectedPhotos, setSelectedPhotos] = useState<SelectedPhoto[]>([]);
+  const activePreviewUrls = useRef(new Set<string>());
 
   useEffect(() => {
     fetch(`${API_URL}/api/auth/me`, {
@@ -83,16 +85,20 @@ function Admin() {
       .catch(() => {});
   }, []);
 
-  // Создаём предварительный просмотр выбранных файлов
   useEffect(() => {
-    const previews = selectedFiles.map((file) => URL.createObjectURL(file));
-
-    setPreviewImages(previews);
-
+    const urls = activePreviewUrls.current;
     return () => {
-      previews.forEach((url) => URL.revokeObjectURL(url));
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      urls.clear();
     };
-  }, [selectedFiles]);
+  }, []);
+
+  function clearSelectedPhotos() {
+    const urls = activePreviewUrls.current;
+    urls.forEach((url) => URL.revokeObjectURL(url));
+    urls.clear();
+    setSelectedPhotos([]);
+  }
 
   async function loadProducts() {
     const response = await fetch(`${API_URL}/api/products`);
@@ -111,13 +117,18 @@ function Admin() {
   function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files || []);
 
-    if (existingImages.length + selectedFiles.length + files.length > 10) {
+    if (existingImages.length + selectedPhotos.length + files.length > 10) {
       setMessage("Можно добавить не более 10 фотографий");
       event.target.value = "";
       return;
     }
 
-    setSelectedFiles([...selectedFiles, ...files]);
+    const photos = files.map((file) => {
+      const previewUrl = URL.createObjectURL(file);
+      activePreviewUrls.current.add(previewUrl);
+      return { file, previewUrl };
+    });
+    setSelectedPhotos((current) => [...current, ...photos]);
     setMessage("");
 
     // Позволяем повторно выбрать тот же файл
@@ -131,7 +142,12 @@ function Admin() {
 
   // Удаление выбранной фотографии
   function removeSelectedImage(index: number) {
-    setSelectedFiles(selectedFiles.filter((_, i) => i !== index));
+    const { previewUrl } = selectedPhotos[index];
+    URL.revokeObjectURL(previewUrl);
+    activePreviewUrls.current.delete(previewUrl);
+    setSelectedPhotos((current) =>
+      current.filter((photo) => photo.previewUrl !== previewUrl),
+    );
   }
 
   async function saveProduct(event: FormEvent) {
@@ -142,10 +158,10 @@ function Admin() {
       let uploadedImages: string[] = [];
 
       // Сначала загружаем новые фотографии на сервер
-      if (selectedFiles.length > 0) {
+      if (selectedPhotos.length > 0) {
         const formData = new FormData();
 
-        selectedFiles.forEach((file) => {
+        selectedPhotos.forEach(({ file }) => {
           formData.append("images", file);
         });
 
@@ -221,7 +237,7 @@ function Admin() {
       setProduct(emptyProduct);
       setEditId(null);
       setExistingImages([]);
-      setSelectedFiles([]);
+      clearSelectedPhotos();
 
       await loadProducts();
     } catch (error) {
@@ -253,7 +269,7 @@ function Admin() {
           : [];
 
     setExistingImages(images);
-    setSelectedFiles([]);
+    clearSelectedPhotos();
     setMessage("");
   }
 
@@ -261,7 +277,7 @@ function Admin() {
     setEditId(null);
     setProduct(emptyProduct);
     setExistingImages([]);
-    setSelectedFiles([]);
+    clearSelectedPhotos();
     setMessage("");
   }
 
@@ -370,7 +386,7 @@ function Admin() {
           onChange={handleImageChange}
         />
 
-        {(existingImages.length > 0 || selectedFiles.length > 0) && (
+        {(existingImages.length > 0 || selectedPhotos.length > 0) && (
           <div className="admin-images-preview">
             {existingImages.map((image, index) => (
               <div className="admin-image-item" key={`old-${index}`}>
@@ -386,16 +402,16 @@ function Admin() {
                   Удалить
                 </button>
 
-                {index === 0 && selectedFiles.length === 0 && (
+                {index === 0 && selectedPhotos.length === 0 && (
                   <span>Основная</span>
                 )}
               </div>
             ))}
 
-            {selectedFiles.map((file, index) => (
-              <div className="admin-image-item" key={`${file.name}-${index}`}>
+            {selectedPhotos.map(({ previewUrl }, index) => (
+              <div className="admin-image-item" key={previewUrl}>
                 <img
-                  src={previewImages[index]}
+                  src={previewUrl}
                   alt={`Новая фотография ${index + 1}`}
                 />
 
