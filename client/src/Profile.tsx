@@ -1,3 +1,4 @@
+import { formatDate } from "./dateFormatting";
 import { formatRubles } from "./formatRubles";
 import { API_URL } from "./apiConfig";
 import { useEffect, useState } from "react";
@@ -79,10 +80,6 @@ function Profile() {
     });
 
     window.location.href = "/";
-  }
-
-  function formatDate(date: string) {
-    return new Date(date).toLocaleDateString("ru-RU");
   }
 
   if (loading) {

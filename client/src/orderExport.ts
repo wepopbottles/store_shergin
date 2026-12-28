@@ -1,3 +1,4 @@
+import { formatDate, formatDateTime } from "./dateFormatting";
 import * as XLSX from "xlsx";
 
 import type { AdminOrder } from "./adminOrder";
@@ -9,10 +10,8 @@ export function downloadOrdersExcel(orders: readonly AdminOrder[]) {
     Покупатель: order.customer.name,
     Email: order.customer.email,
     Телефон: order.customer.phone || "Не указан",
-    "Дата заказа": new Date(order.order_date).toLocaleString("ru-RU"),
-    "Дата доставки": new Date(order.delivery_date).toLocaleDateString(
-      "ru-RU",
-    ),
+    "Дата заказа": formatDateTime(order.order_date),
+    "Дата доставки": formatDate(order.delivery_date),
     "Сумма заказа": Number(order.total),
     Скидка: Number(order.discount),
     Статус: order.status,

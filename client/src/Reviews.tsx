@@ -1,3 +1,4 @@
+import { formatDate } from "./dateFormatting";
 import { API_URL } from "./apiConfig";
 import { useEffect, useState } from "react";
 
@@ -119,7 +120,7 @@ function Reviews({ productId }: Props) {
           <p>{review.comment}</p>
 
           <small>
-            {new Date(review.created_at).toLocaleDateString("ru-RU")}
+            {formatDate(review.created_at)}
           </small>
         </div>
       ))}
