@@ -12,6 +12,10 @@ const regular = () => placeOrder({ price: 500, isRegular: true, purchasesSum: 60
 const promoted = () => placeOrder({ price: 500, isRegular: false, purchasesSum: 5001 });
 const { formatOrderConfirmation } = load("orderConfirmation.ts");
 
+function formatReceipt({ order, ...receipt }) {
+  return formatOrderConfirmation({ ...receipt, orderId: order.id });
+}
+
 function profile(user) {
   const states = new Map([[0, { name: "Анна", ...user }], [2, false]]);
   return load("Profile.tsx", states).default();
@@ -37,11 +41,11 @@ test("promotion does not change the current order price", async () => {
 });
 
 test("confirmation advertises the rate on future orders after promotion", async () => {
-  assert.ok(formatOrderConfirmation(await promoted()).includes(`В следующих заказах будет скидка ${expectedPercent}%.`));
+  assert.ok(formatReceipt(await promoted()).includes(`В следующих заказах будет скидка ${expectedPercent}%.`));
 });
 
 test("confirmation omits the promotion announcement for unchanged status", async () => {
-  assert.doesNotMatch(formatOrderConfirmation(await regular()), /Вы стали постоянным покупателем/);
+  assert.doesNotMatch(formatReceipt(await regular()), /Вы стали постоянным покупателем/);
 });
 
 test("regular customer profile shows the expected benefit", async () => {
@@ -55,5 +59,5 @@ test("ordinary customer profile hides the benefit", async () => {
 });
 
 test("confirmation displays the amounts actually applied to the order", async () => {
-  assert.equal(formatOrderConfirmation(await regular()), `Заказ №15 оформлен. Сумма: ${expectedTotal} ₽. Скидка: ${expectedDiscount} ₽.`);
+  assert.equal(formatReceipt(await regular()), `Заказ №15 оформлен. Сумма: ${expectedTotal} ₽. Скидка: ${expectedDiscount} ₽.`);
 });

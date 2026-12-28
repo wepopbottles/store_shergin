@@ -53,7 +53,7 @@ test("profile preserves fractional discounts", () => {
 test("confirmation formats the total and discount alike", () => {
   const { formatOrderConfirmation } = load("orderConfirmation.ts");
   assert.equal(
-    formatOrderConfirmation({ order: { id: 1 }, total: "120.50", discount: "2.50" }),
+    formatOrderConfirmation({ orderId: 1, total: "120.50", discount: "2.50" }),
     "Заказ №1 оформлен. Сумма: 120,5 ₽. Скидка: 2,5 ₽.",
   );
 });
