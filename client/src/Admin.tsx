@@ -1,7 +1,7 @@
 import { toProductForm, type ProductForm } from "./productForm";
 import { formatRubles } from "./formatRubles";
 import { API_URL } from "./apiConfig";
-import { parseProductSpecifications } from "./productSpecifications";
+import { toProductSavePayload } from "./productSavePayload";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type Product = {
@@ -180,8 +180,6 @@ function Admin() {
       // Объединяем старые и новые фотографии
       const images = [...existingImages, ...uploadedImages];
 
-      const specifications = parseProductSpecifications(product.specificationsText);
-
       const url = editId
         ? `${API_URL}/api/products/${editId}`
         : `${API_URL}/api/products`;
@@ -192,16 +190,7 @@ function Admin() {
           "Content-Type": "application/json",
         },
         credentials: "include",
-        body: JSON.stringify({
-          name: product.name,
-          description: product.description,
-          price: Number(product.price),
-          unit: product.unit,
-          category: product.category,
-          image: images[0] || null,
-          images,
-          specifications,
-        }),
+        body: JSON.stringify(toProductSavePayload(product, images)),
       });
 
       const data = await response.json();
