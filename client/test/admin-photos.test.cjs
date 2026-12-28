@@ -61,8 +61,8 @@ function renderAdmin(products = [], catalog) {
       if (id === "./formatRubles") return require("../src/formatRubles.ts");
     if (id === "react") return react;
     if (id === "react/jsx-runtime") return { jsx, jsxs: jsx };
-    if (id === "./productSpecifications") {
-      const modulePath = resolve(__dirname, "../src/productSpecifications.ts");
+    if (id === "./productSpecifications" || id === "./productForm") {
+      const modulePath = resolve(__dirname, `../src/${id.slice(2)}.ts`);
       return require(modulePath);
     }
     throw new Error(`Unexpected import: ${id}`);
@@ -314,4 +314,58 @@ test("saving after cancellation creates a new product without the previous id", 
   assert.equal(request.options.method, "POST");
   assert.equal(request.url, "http://localhost:3000/api/products");
   assert.equal(JSON.parse(request.options.body).name, "Новый товар");
+});
+
+async function openProductForm(fields) {
+  const admin = renderAdmin([], [{ id: 7, name: "Монитор", price: "100", ...fields }]);
+  await admin.mount();
+  admin.click("Изменить");
+  return admin;
+}
+
+test("editing copies the product name and a zero price", async () => {
+  const form = await openProductForm({ name: "Экран", price: "0" });
+  assert.equal(form.field("Название"), "Экран");
+  assert.equal(form.field("Цена"), "0");
+});
+
+test("editing copies the product description", async () => {
+  const form = await openProductForm({ description: "Экран для работы" });
+  assert.equal(form.field("Описание"), "Экран для работы");
+});
+
+test("editing initializes a missing description to an empty string", async () => {
+  const form = await openProductForm({});
+  assert.equal(form.field("Описание"), "");
+});
+
+test("editing preserves the unit and defaults an empty unit", async () => {
+  const custom = await openProductForm({ unit: "компл." });
+  const empty = await openProductForm({ unit: "" });
+  assert.equal(custom.field("Единица измерения"), "компл.");
+  assert.equal(empty.field("Единица измерения"), "шт.");
+});
+
+test("editing preserves the category and defaults an empty category", async () => {
+  const custom = await openProductForm({ category: "Мониторы" });
+  const empty = await openProductForm({ category: "" });
+  assert.equal(custom.selectedCategory(), "Мониторы");
+  assert.equal(empty.selectedCategory(), "Другое");
+});
+
+test("editing formats specifications on separate lines in order", async () => {
+  const form = await openProductForm({ specifications: { Цвет: "чёрный", Частота: "60 Гц" } });
+  assert.equal(form.specificationText(), "Цвет: чёрный\nЧастота: 60 Гц");
+});
+
+test("editing leaves empty and absent specifications blank", async () => {
+  const missing = await openProductForm({});
+  const empty = await openProductForm({ specifications: {} });
+  assert.equal(missing.specificationText(), "");
+  assert.equal(empty.specificationText(), "");
+});
+
+test("editing preserves colons inside specification values", async () => {
+  const form = await openProductForm({ specifications: { Формат: "16:9" } });
+  assert.equal(form.specificationText(), "Формат: 16:9");
 });

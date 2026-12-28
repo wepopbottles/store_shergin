@@ -1,3 +1,4 @@
+import { toProductForm, type ProductForm } from "./productForm";
 import { formatRubles } from "./formatRubles";
 import { API_URL } from "./apiConfig";
 import { parseProductSpecifications } from "./productSpecifications";
@@ -13,15 +14,6 @@ type Product = {
   images: string[];
   specifications: Record<string, string>;
   category: string;
-};
-
-type ProductForm = {
-  name: string;
-  description: string;
-  price: string;
-  unit: string;
-  category: string;
-  specificationsText: string;
 };
 
 type User = {
@@ -236,16 +228,7 @@ function Admin() {
   function startEditingProduct(item: Product) {
     setEditId(item.id);
 
-    setProduct({
-      name: item.name,
-      description: item.description || "",
-      price: item.price,
-      unit: item.unit || "шт.",
-      category: item.category || "Другое",
-      specificationsText: Object.entries(item.specifications || {})
-        .map(([key, value]) => `${key}: ${value}`)
-        .join("\n"),
-    });
+    setProduct(toProductForm(item));
 
     // Если массив images пустой, используем старое поле image
     const images =
