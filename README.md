@@ -30,7 +30,7 @@ flowchart TB
 
 ### Стало
 
-Коммит [`1c8455c`](https://github.com/wepopbottles/store_shergin/tree/1c8455c1a6540d4eec9870a58e12a3970ea587ec) ветки `final/refactored` после [PR #32](https://github.com/wepopbottles/store_shergin/pull/32). При сохранении товара `Admin` передаёт разбор характеристик функции `parseProductSpecifications()`. При оформлении заказа `App` отправляет запрос через `ordersApi.ts` и формирует текст подтверждения через `formatOrderConfirmation()`. Для каталога и подсказок `App` вызывает `selectCatalogProducts()` и `selectSearchSuggestions()` из `catalogSelection.ts`. `ProductPage` получает список фотографий для главного изображения и миниатюр через `resolveProductPhotos()`. Серверные обработчики `POST /api/products` и `PUT /api/products/:id` подготавливают поля товара через общую функцию `normalizeProductInput()`. При загрузке заказов `toAdminOrder()` объединяет имя, email и телефон в объект `customer`, который используют карточки заказов и Excel-выгрузка. Позиция корзины хранит `productId`, `name`, `price`, `image` и `quantity` напрямую. В `Reviews.tsx` новые имена отражают проверку доступности формы и отправку отзыва. Клиент берёт общий адрес API из `apiConfig.ts` через настройку `VITE_API_URL`.
+Коммит [`5bf8757`](https://github.com/wepopbottles/store_shergin/tree/5bf875740a971061addeb169d5570ad2365d8f7c) ветки `final/refactored` после [PR #44](https://github.com/wepopbottles/store_shergin/pull/44). При открытии формы `Admin` заполняет её через `toProductForm()`. При сохранении `toProductSavePayload()` готовит тело запроса, включая разбор характеристик. `Admin` загружает фотографии и отправляет запрос, а сервер обрабатывает поля товара через `normalizeProductInput()` для POST и PUT.
 
 ```mermaid
 flowchart TB
@@ -51,8 +51,9 @@ flowchart TB
         Product --> ProductPhotos
         CatalogSelection["catalogSelection.ts<br/>selectCatalogProducts() · selectSearchSuggestions()"]
         App --> OrdersApi & Confirmation & CatalogSelection
-        Specifications["productSpecifications.ts<br/>parseProductSpecifications()"]
-        Admin --> Photos & Specifications
+        ProductForm["productForm.ts · toProductForm()"]
+        SavePayload["productSavePayload.ts<br/>toProductSavePayload()"]
+        Admin --> Photos & ProductForm & SavePayload
         Customer["AdminOrder.customer<br/>имя · email · телефон"]
         Orders --> Export
         Orders & Export --> Customer
@@ -74,5 +75,5 @@ flowchart TB
     Pricing -.->|regularDiscountPercent через GET /api/auth/me| Account
     Pricing -.->|regularDiscountPercent через POST /api/orders| Confirmation
     Api & Checkout --> Db[("PostgreSQL · db.js")]
-    Api --> Uploads["Загруженные фотографии"]
+    Api --> Uploads["Загрузка фотографий<br/>checkProductPhotoMimeType()"]
 ```
