@@ -16,7 +16,7 @@ type AuthProps = {
 
 function Auth({ onUserChange }: AuthProps) {
   const [user, setUser] = useState<User | null>(null);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [isAuthPanelOpen, setIsAuthPanelOpen] = useState(false);
   const [isRegister, setIsRegister] = useState(false);
 
   const [name, setName] = useState("");
@@ -28,7 +28,7 @@ function Auth({ onUserChange }: AuthProps) {
   const [captchaQuestion, setCaptchaQuestion] = useState("");
   const [captchaAnswer, setCaptchaAnswer] = useState("");
 
-  function updateUser(newUser: User | null) {
+  function syncCurrentUser(newUser: User | null) {
     setUser(newUser);
     onUserChange(newUser);
   }
@@ -38,12 +38,12 @@ function Auth({ onUserChange }: AuthProps) {
       credentials: "include",
     })
       .then((response) => response.json())
-      .then((data) => updateUser(data.user || null))
-      .catch(() => updateUser(null));
+      .then((data) => syncCurrentUser(data.user || null))
+      .catch(() => syncCurrentUser(null));
   }, []);
 
   useEffect(() => {
-    if (isRegister && profileOpen) {
+    if (isRegister && isAuthPanelOpen) {
       fetch(`${API_URL}/api/captcha`, {
         credentials: "include",
       })
@@ -51,9 +51,9 @@ function Auth({ onUserChange }: AuthProps) {
         .then((data) => setCaptchaQuestion(data.question))
         .catch(() => setMessage("Не удалось загрузить CAPTCHA"));
     }
-  }, [isRegister, profileOpen]);
+  }, [isRegister, isAuthPanelOpen]);
 
-  async function handleSubmit(event: FormEvent) {
+  async function submitAuthForm(event: FormEvent) {
     event.preventDefault();
     setMessage("");
 
@@ -82,7 +82,7 @@ function Auth({ onUserChange }: AuthProps) {
         return;
       }
 
-      updateUser(data.user);
+      syncCurrentUser(data.user);
       setMessage(data.message || "Успешно");
       setPassword("");
       setCaptchaAnswer("");
@@ -103,9 +103,9 @@ function Auth({ onUserChange }: AuthProps) {
         return;
       }
 
-      updateUser(null);
+      syncCurrentUser(null);
       setMessage("Вы вышли из аккаунта");
-      setProfileOpen(false);
+      setIsAuthPanelOpen(false);
     } catch {
       setMessage("Ошибка выхода из аккаунта");
     }
@@ -119,7 +119,7 @@ function Auth({ onUserChange }: AuthProps) {
           if (user) {
             window.location.href = "/profile";
           } else {
-            setProfileOpen(!profileOpen);
+            setIsAuthPanelOpen(!isAuthPanelOpen);
           }
         }}
         title="Профиль"
@@ -139,7 +139,7 @@ function Auth({ onUserChange }: AuthProps) {
         </svg>
       </button>
 
-      {profileOpen && (
+      {isAuthPanelOpen && (
         <div className="profile-dropdown">
           {user ? (
             <>
@@ -185,7 +185,7 @@ function Auth({ onUserChange }: AuthProps) {
             <>
               <h3>{isRegister ? "Регистрация" : "Вход в аккаунт"}</h3>
 
-              <form onSubmit={handleSubmit}>
+              <form onSubmit={submitAuthForm}>
                 {isRegister && (
                   <>
                     <input
