@@ -3,7 +3,7 @@ import type { OrderReceipt } from "./ordersApi";
 
 export function formatOrderConfirmation(data: OrderReceipt): string {
   let message =
-    `Заказ №${data.order.id} оформлен. ` +
+    `Заказ №${data.orderId} оформлен. ` +
     `Сумма: ${formatRubles(data.total)}.`;
 
   if (Number(data.discount) > 0) {

@@ -5,7 +5,7 @@ type OrderItem = {
 };
 
 export type OrderReceipt = {
-  order: { id: number };
+  orderId: number;
   total: number | string;
   discount: number | string;
   becameRegular: boolean;
@@ -25,7 +25,13 @@ export async function submitOrder(items: OrderItem[]): Promise<OrderResult> {
   });
   const data = await response.json();
 
-  return response.ok
-    ? { ok: true, receipt: data }
-    : { ok: false, message: data.message };
+  if (!response.ok) {
+    return { ok: false, message: data.message };
+  }
+
+  const { order, total, discount, becameRegular, regularDiscountPercent } = data;
+  return {
+    ok: true,
+    receipt: { orderId: order.id, total, discount, becameRegular, regularDiscountPercent },
+  };
 }

@@ -71,9 +71,10 @@ test("keeps the cart while the request is pending", async () => {
 });
 
 test("shows the order number and amount and clears the cart on success", async () => {
-  const screen = checkout(async () => response());
+  const screen = checkout(async () => response({ ...receipt, total: "120.50" }));
   await screen.submit();
-  assert.equal(screen.message(), "Заказ №15 оформлен. Сумма: 500 ₽.");
+  assert.equal(screen.message(), "Заказ №15 оформлен. Сумма: 120,5 ₽.");
+  assert.equal(screen.requests.length, 1);
   assert.equal(screen.isEmpty(), true);
 });
 
@@ -83,10 +84,17 @@ test("includes the discount from the response", async () => {
   assert.equal(screen.message(), "Заказ №15 оформлен. Сумма: 490 ₽. Скидка: 10 ₽.");
 });
 
-test("explains that the new loyalty status applies to future orders", async () => {
-  const screen = checkout(async () => response({ ...receipt, becameRegular: true, regularDiscountPercent: 2 }));
-  await screen.submit();
-  assert.match(screen.message(), /В следующих заказах будет скидка 2%\./);
+test("explains the new loyalty status with or without a specified rate", async () => {
+  for (const [fields, expected] of [
+    [{ regularDiscountPercent: 3 }, "В следующих заказах будет скидка 3%."],
+    [{}, "В следующих заказах будет скидка."],
+  ]) {
+    const screen = checkout(async () => response({ ...receipt, becameRegular: true, ...fields }));
+    await screen.submit();
+    assert.equal(screen.message(),
+      "Заказ №15 оформлен. Сумма: 500 ₽. Вы стали постоянным покупателем! " + expected);
+    assert.equal(screen.requests.length, 1);
+  }
 });
 
 test("displays the server error and preserves the cart", async () => {
