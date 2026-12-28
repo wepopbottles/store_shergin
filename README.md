@@ -30,7 +30,7 @@ flowchart TB
 
 ### Стало
 
-Коммит [`5bf8757`](https://github.com/wepopbottles/store_shergin/tree/5bf875740a971061addeb169d5570ad2365d8f7c) ветки `final/refactored` после [PR #44](https://github.com/wepopbottles/store_shergin/pull/44). При открытии формы `Admin` заполняет её через `toProductForm()`. При сохранении `toProductSavePayload()` готовит тело запроса, включая разбор характеристик. `Admin` загружает фотографии и отправляет запрос, а сервер обрабатывает поля товара через `normalizeProductInput()` для POST и PUT.
+Коммит [`69d9809`](https://github.com/wepopbottles/store_shergin/tree/69d9809b8c3b6a9dbf59d4342a91e9a107609385) ветки `final/refactored` после [PR #45](https://github.com/wepopbottles/store_shergin/pull/45). При открытии формы `Admin` заполняет её через `toProductForm()`. При сохранении `toProductSavePayload()` готовит тело запроса, включая разбор характеристик. `Admin` загружает фотографии и отправляет запрос, а сервер обрабатывает поля товара через `normalizeProductInput()` для POST и PUT. При выгрузке Excel `buildOrderExportRows()` формирует строки заказов и позиций, а `downloadOrdersExcel()` создаёт и записывает книгу.
 
 ```mermaid
 flowchart TB
@@ -55,8 +55,9 @@ flowchart TB
         SavePayload["productSavePayload.ts<br/>toProductSavePayload()"]
         Admin --> Photos & ProductForm & SavePayload
         Customer["AdminOrder.customer<br/>имя · email · телефон"]
-        Orders --> Export
-        Orders & Export --> Customer
+        ExportRows["orderExportRows.ts<br/>buildOrderExportRows()"]
+        Orders --> Export --> ExportRows
+        Orders & ExportRows --> Customer
     end
     subgraph Backend["Сервер · Express"]
         Api["server.js · API и сессии"]
