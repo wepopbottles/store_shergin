@@ -92,12 +92,16 @@ async function exportOrders(orders) {
 test("exports two sheets in order", async () => {
   assert.deepEqual((await exportOrders([order])).book.map(({ name }) => name), ["Заказы", "Состав заказов"]);
 });
-test("exports an empty workbook structure for an empty order list", async () => {
+test("exports empty sheets for an empty list and no item rows for an order without items", async () => {
   assert.deepEqual((await exportOrders([])).book.map(({ rows }) => rows), [[], []]);
+  const { book } = await exportOrders([{ ...order, items: [] }]);
+  assert.equal(book[0].rows.length, 1);
+  assert.deepEqual(book[1].rows, []);
 });
-test("preserves order number, customer and email", async () => {
+test("preserves order number, status, customer and email", async () => {
   const row = (await exportOrders([order])).book[0].rows[0];
-  assert.deepEqual([row["Номер заказа"], row.Покупатель, row.Email], [15, "Анна", order.email]);
+  assert.deepEqual([row["Номер заказа"], row.Статус, row.Покупатель, row.Email],
+    [15, "Новый", "Анна", order.email]);
 });
 test("fills in a missing phone but preserves a supplied number", async () => {
   const { rows } = (await exportOrders([order, { ...order, phone: "+70000000000" }])).book[0];
