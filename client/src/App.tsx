@@ -1,3 +1,4 @@
+import { addCartProduct, changeCartQuantity, removeCartProduct, type CartItem } from "./cart";
 import { formatRubles } from "./formatRubles";
 import { API_URL } from "./apiConfig";
 import { selectCatalogProducts, selectSearchSuggestions } from "./catalogSelection";
@@ -21,14 +22,6 @@ type Product = {
   image: string;
   average_rating: number | string;
   review_count: number;
-};
-
-type CartItem = {
-  productId: number;
-  name: string;
-  price: string;
-  image: string;
-  quantity: number;
 };
 
 const categories = [
@@ -92,42 +85,16 @@ function App() {
   }, []);
 
   function addToCart(product: Product) {
-    setCart((currentCart) => {
-      const existingItem = currentCart.find(
-        (item) => item.productId === product.id,
-      );
-
-      if (existingItem) {
-        return currentCart.map((item) =>
-          item.productId === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item,
-        );
-      }
-
-      const { id: productId, name, price, image } = product;
-      return [...currentCart, { productId, name, price, image, quantity: 1 }];
-    });
-
+    setCart((currentCart) => addCartProduct(currentCart, product));
     setCartOpen(true);
   }
 
   function changeQuantity(productId: number, amount: number) {
-    setCart((currentCart) =>
-      currentCart
-        .map((item) =>
-          item.productId === productId
-            ? { ...item, quantity: item.quantity + amount }
-            : item,
-        )
-        .filter((item) => item.quantity > 0),
-    );
+    setCart((currentCart) => changeCartQuantity(currentCart, productId, amount));
   }
 
   function removeFromCart(productId: number) {
-    setCart((currentCart) =>
-      currentCart.filter((item) => item.productId !== productId),
-    );
+    setCart((currentCart) => removeCartProduct(currentCart, productId));
   }
 
   const total = cart.reduce(
