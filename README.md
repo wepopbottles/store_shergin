@@ -30,7 +30,7 @@ flowchart TB
 
 ### Стало
 
-Коммит [`69d9809`](https://github.com/wepopbottles/store_shergin/tree/69d9809b8c3b6a9dbf59d4342a91e9a107609385) ветки `final/refactored` после [PR #45](https://github.com/wepopbottles/store_shergin/pull/45). При открытии формы `Admin` заполняет её через `toProductForm()`. При сохранении `toProductSavePayload()` готовит тело запроса, включая разбор характеристик. `Admin` загружает фотографии и отправляет запрос, а сервер обрабатывает поля товара через `normalizeProductInput()` для POST и PUT. При выгрузке Excel `buildOrderExportRows()` формирует строки заказов и позиций, а `downloadOrdersExcel()` создаёт и записывает книгу.
+Коммит [`d44d2bc`](https://github.com/wepopbottles/store_shergin/tree/d44d2bcea8784f8c2833c52e0ee63dc6cc48b882) ветки `final/refactored` после [PR #43](https://github.com/wepopbottles/store_shergin/pull/43). При открытии формы `Admin` заполняет её через `toProductForm()`. При сохранении `toProductSavePayload()` готовит тело запроса, включая разбор характеристик. `Admin` загружает фотографии и отправляет запрос, а сервер обрабатывает поля товара через `normalizeProductInput()` для POST и PUT. При выгрузке Excel `buildOrderExportRows()` формирует строки заказов и позиций, а `downloadOrdersExcel()` создаёт и записывает книгу. Добавление, изменение количества и удаление позиций `App` делегирует модулю `cart.ts`.
 
 ```mermaid
 flowchart TB
@@ -45,9 +45,9 @@ flowchart TB
         OrdersApi["ordersApi.ts · submitOrder()"]
         Confirmation["orderConfirmation.ts<br/>formatOrderConfirmation()"]
         ProductPhotos["productPhotos.ts<br/>resolveProductPhotos()"]
-        CartItem["CartItem<br/>productId · name · price · image · quantity"]
+        Cart["cart.ts · правила корзины<br/>добавление · количество · удаление<br/>модель CartItem"]
         App --> Account & Product & Admin & Orders
-        App -->|позиции корзины| CartItem
+        App -->|изменяет корзину| Cart
         Product --> ProductPhotos
         CatalogSelection["catalogSelection.ts<br/>selectCatalogProducts() · selectSearchSuggestions()"]
         App --> OrdersApi & Confirmation & CatalogSelection
