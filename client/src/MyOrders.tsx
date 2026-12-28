@@ -1,3 +1,4 @@
+import { formatDate } from "./dateFormatting";
 import { formatRubles } from "./formatRubles";
 import { API_URL } from "./apiConfig";
 import { useEffect, useState } from "react";
@@ -72,12 +73,12 @@ function MyOrders() {
 
           <p>
             Дата заказа:{" "}
-            {new Date(order.order_date).toLocaleDateString("ru-RU")}
+            {formatDate(order.order_date)}
           </p>
 
           <p>
             Доставка:{" "}
-            {new Date(order.delivery_date).toLocaleDateString("ru-RU")}
+            {formatDate(order.delivery_date)}
           </p>
 
           <p>Статус: {order.status}</p>
