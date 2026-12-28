@@ -27,7 +27,7 @@ function createAppRenderer(states, fetch) {
       if (id === "./formatRubles") return require("../src/formatRubles.ts");
       if (id === "react") return react;
       if (id === "react/jsx-runtime") return { jsx, jsxs: jsx };
-      if (id === "./ordersApi" || id === "./orderConfirmation" || id === "./catalogSelection") return load(id + ".ts");
+      if (id === "./ordersApi" || id === "./orderConfirmation" || id === "./catalogSelection" || id === "./cart") return load(id + ".ts");
       if (["./MyOrders", "./Admin", "./Auth", "./ProductPage", "./AdminOrders", "./Profile", "./App.css"].includes(id)) return {};
       throw new Error(`Unexpected import: ${id}`);
     }, exports, fetch, { location: { pathname: "/" } });
