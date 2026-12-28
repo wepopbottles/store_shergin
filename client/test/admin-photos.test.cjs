@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { resolve } = require("node:path");
 const ts = require("typescript");
+const { load } = require("../test-support/render-client.cjs");
 
 const source = readFileSync(resolve(__dirname, "../src/Admin.tsx"), "utf8");
 const { outputText } = ts.transpileModule(source, {
@@ -61,10 +62,8 @@ function renderAdmin(products = [], catalog) {
       if (id === "./formatRubles") return require("../src/formatRubles.ts");
     if (id === "react") return react;
     if (id === "react/jsx-runtime") return { jsx, jsxs: jsx };
-    if (id === "./productSpecifications" || id === "./productForm") {
-      const modulePath = resolve(__dirname, `../src/${id.slice(2)}.ts`);
-      return require(modulePath);
-    }
+    if (id === "./productForm") return require("../src/productForm.ts");
+    if (id === "./productSavePayload") return load("productSavePayload.ts");
     throw new Error(`Unexpected import: ${id}`);
   }, exports, url, fetch);
 
@@ -368,4 +367,65 @@ test("editing leaves empty and absent specifications blank", async () => {
 test("editing preserves colons inside specification values", async () => {
   const form = await openProductForm({ specifications: { Формат: "16:9" } });
   assert.equal(form.specificationText(), "Формат: 16:9");
+});
+
+async function productSaveBody(admin, method = "POST") {
+  await admin.save();
+  const requests = writes(admin).filter(({ url }) => /\/api\/products(?:\/\d+)?$/.test(url));
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].options.method, method);
+  return JSON.parse(requests[0].options.body);
+}
+
+test("save payload sends the current name and description", async () => {
+  const admin = await setup();
+  admin.field("Название", "Монитор");
+  admin.field("Описание", "Панель 27 дюймов");
+  const { name, description } = await productSaveBody(admin);
+  assert.deepEqual({ name, description }, { name: "Монитор", description: "Панель 27 дюймов" });
+});
+
+test("save payload preserves the product unit and category on edit", async () => {
+  const admin = await openProductForm({ unit: "компл.", category: "Мониторы" });
+  const { unit, category } = await productSaveBody(admin, "PUT");
+  assert.deepEqual({ unit, category }, { unit: "компл.", category: "Мониторы" });
+});
+
+test("save payload converts a decimal price to a number", async () => {
+  const admin = await setup();
+  admin.field("Цена", "125.5");
+  assert.equal((await productSaveBody(admin)).price, 125.5);
+});
+
+test("save payload preserves a numeric zero price", async () => {
+  const admin = await openProductForm({ price: "0" });
+  assert.equal((await productSaveBody(admin, "PUT")).price, 0);
+});
+
+test("save payload has no primary image when there are no photos", async () => {
+  const admin = await setup();
+  const { image, images } = await productSaveBody(admin);
+  assert.equal(image, null);
+  assert.deepEqual(images, []);
+});
+
+test("save payload keeps photo order and uses the first photo as primary", async () => {
+  const admin = await setup(["/front.jpg", "/side.jpg"]);
+  admin.click("Изменить");
+  admin.select("new.jpg");
+  const { image, images } = await productSaveBody(admin, "PUT");
+  assert.equal(image, "/front.jpg");
+  assert.deepEqual(images, ["/front.jpg", "/side.jpg", "/uploaded.jpg"]);
+});
+
+test("save payload serializes multiple specifications", async () => {
+  const admin = await setup();
+  admin.enterSpecifications("Цвет: чёрный\nФормат: 16:9");
+  assert.deepEqual((await productSaveBody(admin)).specifications, { Цвет: "чёрный", Формат: "16:9" });
+});
+
+test("save payload includes an empty specification object for blank text", async () => {
+  const admin = await openProductForm({ specifications: { Цвет: "чёрный" } });
+  admin.enterSpecifications("  ");
+  assert.deepEqual((await productSaveBody(admin, "PUT")).specifications, {});
 });
