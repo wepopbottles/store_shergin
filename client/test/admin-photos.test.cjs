@@ -9,7 +9,7 @@ const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
 });
 
-function renderAdmin(products = []) {
+function renderAdmin(products = [], catalog) {
   const states = [];
   const effects = [];
   const refs = [];
@@ -53,7 +53,7 @@ function renderAdmin(products = []) {
     requests.push({ url, options });
     const body = url.endsWith("/me") ? { user: { is_admin: true } }
       : url.endsWith("/upload-images") ? { images: ["/uploaded.jpg"] }
-      : options?.method ? {} : [item];
+      : options?.method ? {} : (catalog ?? [item]);
     return { ok: true, json: async () => body };
   };
   new Function("require", "exports", "URL", "fetch", outputText)((id) => {
@@ -110,6 +110,19 @@ function renderAdmin(products = []) {
       findAll((node) => node.type === "textarea" && typeof node.props.placeholder === "string"
         && node.props.placeholder.includes("характеристики"), tree)[0].props.onChange({ target: { value } });
       render();
+    },
+    field(placeholder, value) {
+      const [field] = findAll((node) => node.props.placeholder === placeholder, tree);
+      if (value === undefined) return field.props.value;
+      field.props.onChange({ target: { value } });
+      render();
+    },
+    selectedCategory() {
+      return findAll((node) => node.type === "select", tree)[0].props.value;
+    },
+    specificationText() {
+      return findAll((node) => node.type === "textarea" &&
+        node.props.placeholder?.includes("характеристики"), tree)[0].props.value;
     },
     async save() {
       await findAll((node) => node.type === "form", tree)[0].props.onSubmit({ preventDefault() {} });
@@ -211,3 +224,94 @@ for (const [name, input, expected] of specificationCases) {
     assert.deepEqual(JSON.parse(saves[0].options.body).specifications, expected);
   });
 }
+
+const editableProducts = [
+  { id: 1, name: "Мышь", description: "Проводная", price: "200", specifications: { Цвет: "чёрный", Вес: "80 г" } },
+  { id: 2, name: "Кабель", description: "USB", price: "100", unit: "компл.", category: "Другое" },
+];
+
+async function setupProductForm() {
+  const admin = renderAdmin([], editableProducts);
+  await admin.mount();
+  return admin;
+}
+
+function writes(admin) {
+  return admin.requests.filter(({ options }) => ["POST", "PUT"].includes(options?.method));
+}
+
+test("edit action fills the product form without writing to the API", async () => {
+  const admin = await setupProductForm();
+  admin.click("Изменить");
+  assert.deepEqual(["Название", "Описание", "Цена"].map((field) => admin.field(field)),
+    ["Мышь", "Проводная", "200"]);
+  assert.deepEqual(writes(admin), []);
+});
+
+test("edit form supplies the default unit and category", async () => {
+  const admin = await setupProductForm();
+  admin.click("Изменить");
+  assert.equal(admin.field("Единица измерения"), "шт.");
+  assert.equal(admin.selectedCategory(), "Другое");
+});
+
+test("edit form presents structured specifications as text", async () => {
+  const admin = await setupProductForm();
+  admin.click("Изменить");
+  assert.equal(admin.specificationText(), "Цвет: чёрный\nВес: 80 г");
+});
+
+test("changing the name preserves the other fields", async () => {
+  const admin = await setupProductForm();
+  admin.click("Изменить");
+  admin.field("Название", "Новая мышь");
+  assert.deepEqual(["Название", "Описание", "Цена"].map((field) => admin.field(field)),
+    ["Новая мышь", "Проводная", "200"]);
+  assert.deepEqual(writes(admin), []);
+});
+
+test("switching products fills and saves the second product", async () => {
+  const admin = await setupProductForm();
+  admin.click("Изменить", 0);
+  admin.field("Название", "Черновик");
+  admin.click("Изменить", 1);
+  assert.equal(admin.field("Название"), "Кабель");
+  await admin.save();
+  assert.deepEqual(writes(admin).map(({ url, options }) => [url, options.method]),
+    [["http://localhost:3000/api/products/2", "PUT"]]);
+});
+
+test("cancel resets the form without writing", async () => {
+  const admin = await setupProductForm();
+  admin.click("Изменить");
+  admin.click("Отмена");
+  assert.deepEqual(["Название", "Описание", "Цена"].map((field) => admin.field(field)), ["", "", ""]);
+  assert.deepEqual(writes(admin), []);
+});
+
+test("saving an edit sends one PUT with the modified fields", async () => {
+  const admin = await setupProductForm();
+  admin.click("Изменить");
+  admin.field("Название", "Новая мышь");
+  await admin.save();
+  const [request] = writes(admin);
+  assert.equal(writes(admin).length, 1);
+  assert.equal(request.options.method, "PUT");
+  assert.equal(request.url, "http://localhost:3000/api/products/1");
+  const { name, description, price } = JSON.parse(request.options.body);
+  assert.deepEqual({ name, description, price }, { name: "Новая мышь", description: "Проводная", price: 200 });
+});
+
+test("saving after cancellation creates a new product without the previous id", async () => {
+  const admin = await setupProductForm();
+  admin.click("Изменить");
+  admin.click("Отмена");
+  admin.field("Название", "Новый товар");
+  admin.field("Цена", "50");
+  await admin.save();
+  const [request] = writes(admin);
+  assert.equal(writes(admin).length, 1);
+  assert.equal(request.options.method, "POST");
+  assert.equal(request.url, "http://localhost:3000/api/products");
+  assert.equal(JSON.parse(request.options.body).name, "Новый товар");
+});

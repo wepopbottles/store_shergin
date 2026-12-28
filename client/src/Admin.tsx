@@ -107,7 +107,7 @@ function Admin() {
     setProducts(data);
   }
 
-  function handleChange(field: keyof ProductForm, value: string) {
+  function updateProductFormField(field: keyof ProductForm, value: string) {
     setProduct({
       ...product,
       [field]: value,
@@ -233,7 +233,7 @@ function Admin() {
     }
   }
 
-  function editProduct(item: Product) {
+  function startEditingProduct(item: Product) {
     setEditId(item.id);
 
     setProduct({
@@ -260,7 +260,7 @@ function Admin() {
     setMessage("");
   }
 
-  function cancelEdit() {
+  function cancelProductEditing() {
     setEditId(null);
     setProduct(emptyProduct);
     setExistingImages([]);
@@ -323,21 +323,21 @@ function Admin() {
         <input
           placeholder="Название"
           value={product.name}
-          onChange={(event) => handleChange("name", event.target.value)}
+          onChange={(event) => updateProductFormField("name", event.target.value)}
           required
         />
 
         <textarea
           placeholder="Описание"
           value={product.description}
-          onChange={(event) => handleChange("description", event.target.value)}
+          onChange={(event) => updateProductFormField("description", event.target.value)}
         />
 
         <input
           type="number"
           placeholder="Цена"
           value={product.price}
-          onChange={(event) => handleChange("price", event.target.value)}
+          onChange={(event) => updateProductFormField("price", event.target.value)}
           min="0.01"
           step="0.01"
           required
@@ -346,12 +346,12 @@ function Admin() {
         <input
           placeholder="Единица измерения"
           value={product.unit}
-          onChange={(event) => handleChange("unit", event.target.value)}
+          onChange={(event) => updateProductFormField("unit", event.target.value)}
         />
 
         <select
           value={product.category}
-          onChange={(event) => handleChange("category", event.target.value)}
+          onChange={(event) => updateProductFormField("category", event.target.value)}
         >
           {categories.map((category) => (
             <option key={category} value={category}>
@@ -425,7 +425,7 @@ function Admin() {
           }
           value={product.specificationsText}
           onChange={(event) =>
-            handleChange("specificationsText", event.target.value)
+            updateProductFormField("specificationsText", event.target.value)
           }
         />
 
@@ -434,7 +434,7 @@ function Admin() {
         </button>
 
         {editId && (
-          <button type="button" onClick={cancelEdit}>
+          <button type="button" onClick={cancelProductEditing}>
             Отмена
           </button>
         )}
@@ -452,7 +452,7 @@ function Admin() {
           </span>
 
           <div>
-            <button onClick={() => editProduct(item)}>Изменить</button>
+            <button onClick={() => startEditingProduct(item)}>Изменить</button>
 
             <button
               className="remove-button"
