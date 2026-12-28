@@ -84,7 +84,7 @@ test("includes the discount from the response", async () => {
 });
 
 test("explains that the new loyalty status applies to future orders", async () => {
-  const screen = checkout(async () => response({ ...receipt, becameRegular: true }));
+  const screen = checkout(async () => response({ ...receipt, becameRegular: true, regularDiscountPercent: 2 }));
   await screen.submit();
   assert.match(screen.message(), /В следующих заказах будет скидка 2%\./);
 });

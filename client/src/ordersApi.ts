@@ -9,6 +9,7 @@ export type OrderReceipt = {
   total: number | string;
   discount: number | string;
   becameRegular: boolean;
+  regularDiscountPercent?: number;
 };
 
 type OrderResult =

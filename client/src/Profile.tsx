@@ -11,6 +11,7 @@ type User = {
   phone: string | null;
   is_admin: boolean;
   is_regular: boolean;
+  regularDiscountPercent?: number;
 };
 
 type OrderItem = {
@@ -161,7 +162,11 @@ function Profile() {
         {user.is_regular && (
           <div className="profile-benefit">
             <strong>Ваша привилегия</strong>
-            <span>Вы получаете скидку 2% на заказы.</span>
+            <span>
+              {user.regularDiscountPercent == null
+                ? "Вы получаете скидку на заказы."
+                : `Вы получаете скидку ${user.regularDiscountPercent}% на заказы.`}
+            </span>
           </div>
         )}
 

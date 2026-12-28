@@ -11,9 +11,10 @@ export function formatOrderConfirmation(data: OrderReceipt): string {
   }
 
   if (data.becameRegular) {
-    message +=
-      " Вы стали постоянным покупателем! " +
-      "В следующих заказах будет скидка 2%.";
+    message += " Вы стали постоянным покупателем! ";
+    message += data.regularDiscountPercent == null
+      ? "В следующих заказах будет скидка."
+      : `В следующих заказах будет скидка ${data.regularDiscountPercent}%.`;
   }
 
   return message;

@@ -1,6 +1,7 @@
 const db = require("./db");
 const { normalizeProductInput, productWriteValues } = require("./product-input");
 const {
+  REGULAR_CUSTOMER_DISCOUNT_PERCENT,
   calculateOrderPricing,
   qualifiesAsRegularCustomer,
 } = require("./order-pricing");
@@ -245,7 +246,12 @@ app.get("/api/auth/me", (req, res) => {
     return res.json({ user: null });
   }
 
-  res.json({ user: req.session.user });
+  res.json({
+    user: {
+      ...req.session.user,
+      regularDiscountPercent: REGULAR_CUSTOMER_DISCOUNT_PERCENT,
+    },
+  });
 });
 
 app.post("/api/logout", (req, res) => {
@@ -370,6 +376,7 @@ app.post("/api/orders", async (req, res) => {
       discount,
       total,
       becameRegular,
+      regularDiscountPercent: REGULAR_CUSTOMER_DISCOUNT_PERCENT,
     });
   } catch (error) {
     await client.query("ROLLBACK");
