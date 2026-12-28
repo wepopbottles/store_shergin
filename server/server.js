@@ -30,7 +30,7 @@ const uploadDirectory = path.join(__dirname, "uploads");
 fs.mkdirSync(uploadDirectory, { recursive: true });
 
 // Настройки сохранения фотографий
-const storage = multer.diskStorage({
+const productPhotoStorage = multer.diskStorage({
   destination: (req, file, callback) => {
     callback(null, uploadDirectory);
   },
@@ -44,7 +44,7 @@ const storage = multer.diskStorage({
 });
 
 // Проверяем тип загружаемого файла
-function imageFilter(req, file, callback) {
+function checkProductPhotoMimeType(req, file, callback) {
   const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
   if (allowedTypes.includes(file.mimetype)) {
@@ -54,9 +54,9 @@ function imageFilter(req, file, callback) {
   }
 }
 
-const upload = multer({
-  storage: storage,
-  fileFilter: imageFilter,
+const productPhotoUpload = multer({
+  storage: productPhotoStorage,
+  fileFilter: checkProductPhotoMimeType,
   limits: {
     fileSize: 5 * 1024 * 1024,
   },
@@ -117,7 +117,7 @@ app.get("/api/test", (req, res) => {
 app.post(
   "/api/admin/upload-images",
   adminOnly,
-  upload.array("images", 10),
+  productPhotoUpload.array("images", 10),
   (req, res) => {
     try {
       if (!req.files || req.files.length === 0) {
